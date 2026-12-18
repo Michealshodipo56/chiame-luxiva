@@ -1,0 +1,41 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { ArrowUpRight, Heart, Menu, Search, ShoppingBag } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { categories, email, phone, phoneDisplay } from '@/lib/catalog';
+import { useShop } from './ShopState';
+
+export function Wordmark() {
+  return <span className="wordmark">CHIAMÉ<small>LUXIVA</small></span>;
+}
+export function Header() {
+  const path = usePathname();
+  const [open, setOpen] = useState(false);
+  const { items } = useShop();
+  useEffect(() => { setOpen(false); }, [path]);
+  return <header className={path === '/' ? 'header overlay' : 'header'}>
+    <Link href="/" aria-label="CHIAMÉ LUXIVA home"><Wordmark /></Link>
+    <nav aria-label="Main" id="site-nav" className={open ? 'nav open' : 'nav'}>
+      <Link href="/shop" onClick={()=>setOpen(false)}>Collections</Link>
+      <Link href="/#the-edit" onClick={()=>setOpen(false)}>The Edit</Link>
+      <Link href="/studio" onClick={()=>setOpen(false)}>Style Lab</Link>
+      <Link href="/contact" onClick={()=>setOpen(false)}>Contact</Link>
+    </nav>
+    <div className="header-actions">
+      <Link href="/shop?search=1" aria-label="Search the catalogue"><Search/></Link>
+      <Link href="/shop?saved=1" aria-label="Saved pieces"><Heart/></Link>
+      <Link href="/inquiry" aria-label={`Inquiry bag, ${items.length} selected pieces`}><ShoppingBag/>{items.length > 0 && <span>{items.length}</span>}</Link>
+      <button type="button" className="menu-button" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="site-nav" onClick={()=>setOpen(!open)}><Menu/></button>
+    </div>
+  </header>;
+}
+export function Footer() {
+  return <footer className="footer">
+    <div className="footer-top"><Link href="/"><Wordmark/></Link><p>Fashion and accessories.<br/>Curated in Nigeria.</p>
+      <div>{categories.map(c=><Link key={c.id} href={'/shop?category='+c.id}>{c.name}</Link>)}</div>
+      <div><Link href="/studio">Style Lab <ArrowUpRight size={14}/></Link><Link href="/contact">Contact <ArrowUpRight size={14}/></Link><a href={'tel:'+phone}>{phoneDisplay}</a><a href={'mailto:'+email}>{email}</a></div>
+    </div>
+    <div className="footer-base">© {new Date().getFullYear()} CHIAMÉ LUXIVA <a href="#top">Back to top ↑</a></div>
+  </footer>;
+}

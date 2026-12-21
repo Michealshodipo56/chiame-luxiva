@@ -1,4 +1,5 @@
 "use client";
+import { ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -120,12 +121,12 @@ export function Editorial({
         </h1>
         <div className="strap">
           <p>
-            Contemporary fashion and
+            Contemporary fashion and{" "}
             <br />
             accessories for the modern Nigerian.
           </p>
           <p>
-            Bold pieces. Refined details.
+            Bold pieces. Refined details.{" "}
             <br />
             All you.
           </p>
@@ -144,7 +145,7 @@ export function Editorial({
               <Photo src={photos[slide]} />
             </figure>
             <b>
-              New arrivals <i>↗</i>
+              New arrivals <i><ArrowUpRight size={12} aria-hidden /></i>
             </b>
           </Link>
           <p>
@@ -153,7 +154,7 @@ export function Editorial({
             and statement pieces.
           </p>
           <Link className="pill" href="/shop">
-            Shop the Edit　→
+            Shop the Edit <ArrowRight size={14} aria-hidden />
           </Link>
         </div>
         <div className="side-card">
@@ -162,7 +163,7 @@ export function Editorial({
               <Photo src={picks[[1, 2, 3][slide]].images[0]} />
             </figure>
             <b>
-              {["Bags & accessories", "Jewelry", "Shoes"][slide]} <i>↗</i>
+              {["Bags & accessories", "Jewelry", "Shoes"][slide]} <i><ArrowUpRight size={12} aria-hidden /></i>
             </b>
           </Link>
           <div className="indicators">
@@ -202,7 +203,7 @@ export function Editorial({
           aria-label={paused ? "Play categories" : "Pause categories"}
           onClick={() => pause(!paused)}
         >
-          {paused ? "▶" : "Ⅱ"}
+          {paused ? <Play size={14} aria-hidden /> : <Pause size={14} aria-hidden />}
         </button>
       </div>
       <section id="the-edit" className="dress">

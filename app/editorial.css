@@ -1019,3 +1019,8 @@ body:has(.editorial) .wordmark small {
   .cover .strap p:last-child { text-align: right; }
   .cover .lead-card { top: 59vw; }
 }
+.cover .pill{display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
+.cover i svg{display:block}
+.ticker a{white-space:nowrap}
+.ticker button{min-width:32px;display:grid;place-items:center}
+@media(max-width:700px){.cover .pill{padding-inline:.85em}.ticker nav{min-width:max-content}}

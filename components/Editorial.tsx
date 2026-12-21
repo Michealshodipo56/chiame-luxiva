@@ -1,0 +1,30 @@
+'use client';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect,useRef,useState } from 'react';
+import { categories,type Product } from '@/lib/catalog';
+import { Rack } from './Rack';
+
+const campaign='/campaign-preview.webp';
+function Photo({src,alt='',priority=false}:{src:string;alt?:string;priority?:boolean}){
+ return <Image fill priority={priority} draggable={false} sizes="(max-width:700px) 85vw, 44vw" src={src} alt={alt}/>;
+}
+export function Editorial({rack,picks}:{rack:Product[];picks:Product[]}){
+ const [slide,setSlide]=useState(0),[portrait,setPortrait]=useState(0),[card,setCard]=useState(0),[collection,setCollection]=useState(0),[paused,pause]=useState(false),[visible,show]=useState(false);
+ const strip=useRef<HTMLDivElement>(null),stack=useRef<HTMLElement>(null),touch=useRef(0);
+ const photos=[campaign,picks[2].images[0],rack[1].images[0]], cards=[campaign,...rack.map(p=>p.images[0]),picks[1].images[0]];
+ useEffect(()=>{const observer=new IntersectionObserver(([entry])=>show(entry.isIntersecting));observer.observe(strip.current!);
+ let last=-1;function scroll(){if(innerWidth<701||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const box=stack.current!.getBoundingClientRect();if(box.top>innerHeight||box.bottom<0)return;const step=Math.max(0,Math.min(4,Math.floor((innerHeight*.85-box.top)/(box.height+innerHeight*.4)*5)));if(step!==last){last=step;setCard(step)}}
+ window.addEventListener('scroll',scroll,{passive:true});return()=>{observer.disconnect();window.removeEventListener('scroll',scroll)}},[]);
+ const change=(d:number)=>setCard(i=>(i+d+cards.length)%cards.length);
+ return <div className="editorial"><section className="cover"><h1>STYLE <em>IN FULL</em> COLOR</h1><div className="strap"><p>Contemporary fashion and<br/>accessories for the modern Nigerian.</p><p>Bold pieces. Refined details.<br/>All you.</p></div>
+ <div className="scarlet"></div><div className="model"><Photo src={campaign} priority alt="Preview campaign model in a scarlet suit"/></div>
+ <div className="lead-card"><Link href="/shop?category=clothing"><figure><Photo src={photos[slide]}/></figure><b>New arrivals <i>↗</i></b></Link><p>Modern silhouettes, rich textures<br/>and statement pieces.</p><Link className="pill" href="/shop">Shop the Edit　→</Link></div>
+ <div className="side-card"><Link href={'/shop/'+picks[[1,2,3][slide]].id}><figure><Photo src={picks[[1,2,3][slide]].images[0]}/></figure><b>{['Bags & accessories','Jewelry','Shoes'][slide]} <i>↗</i></b></Link><div className="indicators">{photos.map((_,i)=><button key={i} aria-label={'Editorial slide '+(i+1)} aria-pressed={slide===i} onClick={()=>setSlide(i)}/>)}</div></div><small className="preview-note">Preview campaign image</small></section>
+ <div className="ticker" ref={strip}><div style={{animationPlayState:paused||!visible?'paused':'running'}}>{[0,1].map(k=><nav key={k} aria-hidden={k===1}>{categories.map(c=><Link tabIndex={k?-1:0} key={c.id} href={'/shop?category='+c.id}>{c.name}　 •</Link>)}</nav>)}</div><button aria-label={paused?'Play categories':'Pause categories'} onClick={()=>pause(!paused)}>{paused?'▶':'Ⅱ'}</button></div>
+ <section id="the-edit" className="dress"><figure key={portrait}><Photo src={photos[portrait]}/></figure><div><h2>Dress like<br/>yourself.</h2><p>Tailored, expressive pieces that move with your style, your culture and your everyday life.</p><div className="thumbs">{photos.map((src,i)=><button key={src} aria-label={'Editorial view '+(i+1)} aria-pressed={portrait===i} onClick={()=>setPortrait(i)}><Photo src={src}/></button>)}</div></div></section>
+ <section ref={stack} className="motion-edit"><h2>Form meets motion.</h2><p>Clothing designed to move with you.</p><strong aria-hidden>FORM　　 MOTION</strong><div className="ribbon" aria-hidden>CHIAMÉ LUXIVA　✶　CHIAMÉ LUXIVA　✶　CHIAMÉ LUXIVA　✶　CHIAMÉ LUXIVA</div><div className="stack" onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-touch.current;if(Math.abs(dx)>36)change(dx<0?1:-1)}}>{[2,1,0].map(d=><figure key={card+'-'+d} style={{rotate:[ '3deg','-5deg','7deg'][d]}}><Photo src={cards[(card+d)%cards.length]}/></figure>)}</div><button aria-label="Previous campaign card" onClick={()=>change(-1)}>←</button><button aria-label="Next campaign card" onClick={()=>change(1)}>→</button><small>0{card+1} / 05</small></section>
+ <section className="trio">{picks.slice(0,3).map((p,i)=><Link key={p.id} href={'/shop/'+p.id}><strong>0{i+1}</strong><div><figure><Photo src={p.images[0]} alt={p.title}/></figure><b>{p.title} <i>→</i></b><small>{p.kind}</small></div></Link>)}</section><Rack pieces={rack}/>
+ <section className="occasion"><figure><Photo src={campaign}/></figure><div><h2>The Occasion Edit</h2><p>Refined looks for every celebration,<br/>from intimate moments to grand affairs.</p><Link className="pill" href="/shop?category=clothing">Explore the Edit　→</Link></div></section>
+ <section className="collections" id="collections"><h2>Our<br/>collections</h2><div>{categories.map((c,i)=><button key={c.id} aria-pressed={collection===i} onFocus={()=>setCollection(i)} onMouseEnter={()=>setCollection(i)} onClick={()=>setCollection(i)}><small>0{i+1}</small>{c.name}　→</button>)}</div><Link className="collection-photo" href={'/shop?category='+categories[collection].id}><Photo src={picks[[0,2,1,3][collection]].images[0]}/><b>Shop {categories[collection].name} ↗</b></Link></section></div>
+}

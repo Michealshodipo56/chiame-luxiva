@@ -14,9 +14,11 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const { items } = useShop();
   useEffect(() => { setOpen(false); }, [path]);
+  useEffect(()=>{if(!open)return;const trigger=document.querySelector<HTMLButtonElement>('.menu-button');const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('#site-nav a'));links[0]?.focus();function key(e:KeyboardEvent){if(e.key==='Escape'){setOpen(false);trigger?.focus()}if(e.key==='Tab'&&e.shiftKey&&document.activeElement===links[0]){e.preventDefault();trigger?.focus()}else if(e.key==='Tab'&&!e.shiftKey&&document.activeElement===trigger){e.preventDefault();links[0]?.focus()}}document.addEventListener('keydown',key);return()=>document.removeEventListener('keydown',key)},[open]);
   return <header className={path === '/' ? 'header overlay' : 'header'}>
     <Link href="/" aria-label="CHIAMÉ LUXIVA home"><Wordmark /></Link>
     <nav aria-label="Main" id="site-nav" className={open ? 'nav open' : 'nav'}>
+      {path==='/' && <><Link href="/">Home</Link><Link href="/shop">Shop</Link></>}
       <Link href="/shop" onClick={()=>setOpen(false)}>Collections</Link>
       <Link href="/#the-edit" onClick={()=>setOpen(false)}>The Edit</Link>
       <Link href="/studio" onClick={()=>setOpen(false)}>Style Lab</Link>
@@ -31,6 +33,8 @@ export function Header() {
   </header>;
 }
 export function Footer() {
+  const path=usePathname();
+  if(path==='/')return <footer className="cl-footer"><nav><Link href="/"><Wordmark/></Link><Link href="/shop">Shop</Link><Link href="/studio">Style Lab</Link><Link href="/contact">Contact</Link><Link href="/inquiry">Bag ↗</Link></nav><strong aria-hidden>CHIAMÉ LUXIVA</strong></footer>;
   return <footer className="footer">
     <div className="footer-top"><Link href="/"><Wordmark/></Link><p>Fashion and accessories.<br/>Curated in Nigeria.</p>
       <div>{categories.map(c=><Link key={c.id} href={'/shop?category='+c.id}>{c.name}</Link>)}</div>

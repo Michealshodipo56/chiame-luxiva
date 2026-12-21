@@ -357,7 +357,7 @@ body:has(.editorial) .wordmark small {
   gap: 2vw;
   padding-block: 2.5vw;
 }
-.trio a {
+.trio article {
   display: flex;
   gap: 1.2vw;
 }
@@ -365,7 +365,7 @@ body:has(.editorial) .wordmark small {
   font-size: 4vw;
   color: #aaa;
 }
-.trio a > div {
+.trio article > div {
   flex: 1;
 }
 .trio figure {
@@ -374,7 +374,7 @@ body:has(.editorial) .wordmark small {
 .trio img {
   transition: scale 0.35s;
 }
-.trio a:hover img {
+.trio article:hover img {
   scale: 1.04;
 }
 .trio b {
@@ -555,7 +555,7 @@ body:has(.editorial) .wordmark small {
 }
 @media (max-width: 700px) {
   .cover {
-    height: 142vw;
+    height: 122vw;
   }
   .cover h1 {
     font-size: 12.6vw;
@@ -567,11 +567,12 @@ body:has(.editorial) .wordmark small {
     top: 32vw;
   }
   .model {
-    inset: 23vw 5% 0;
+    inset: 8vw 12% 0;
+    overflow: hidden;
   }
   .lead-card,
   .side-card {
-    top: 80vw;
+    top: 63vw;
     width: 29%;
   }
   .lead-card {
@@ -579,7 +580,7 @@ body:has(.editorial) .wordmark small {
   }
   .side-card {
     right: 3%;
-    top: 53vw;
+    top: 43vw;
   }
   .cover figure,
   .side-card figure {
@@ -635,7 +636,7 @@ body:has(.editorial) .wordmark small {
     gap: 8px;
     padding-inline: 3vw;
   }
-  .trio a {
+  .trio article {
     display: block;
   }
   .trio figure {
@@ -910,7 +911,111 @@ body:has(.editorial) .wordmark small {
   }
 }
 
-@media (prefers-reduced-motion:no-preference) {
-.editorial-revealed { animation:cl-in .58s ease-out both }
+@media (prefers-reduced-motion: no-preference) {
+  .editorial-revealed {
+    animation: cl-in 0.58s ease-out both;
+  }
 }
-.collection-photo img,.occasion figure img{object-position:50% 17%}
+.collection-photo img,
+.occasion figure img {
+  object-position: 50% 17%;
+}
+
+.trio-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font: 600 13px DM;
+}
+.trio-status {
+  display: block;
+  font-size: 12px;
+}
+.trio article small {
+  display: block;
+}
+.rack-title {
+  position: relative;
+}
+.rack-title .last-title {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: title-out 0.18s ease-in both;
+}
+.rack-title h3:first-child {
+  animation: title-arrive 0.4s ease both;
+}
+@keyframes title-out {
+  to {
+    opacity: 0;
+    translate: 0 -0.1em;
+  }
+}
+@keyframes title-arrive {
+  0%,
+  28% {
+    opacity: 0;
+    translate: 0 0.1em;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+/* The incoming hook travels first. The fabric faces the shopper as the hook settles. */
+@media (prefers-reduced-motion: no-preference) {
+  .track:not(.dragging) .garment[aria-pressed="true"] .rack-front {
+    transition:
+      transform 0.48s 0.1s ease-out,
+      opacity 0.18s 0.18s linear;
+  }
+  .track:not(.dragging) .garment[aria-pressed="true"] .rack-side {
+    transition:
+      transform 0.44s ease-out,
+      opacity 0.18s 0.18s linear;
+  }
+  .track .receding .hanging-fabric {
+    animation: recede 0.64s ease-out both;
+  }
+  @keyframes recede {
+    0% {
+      rotate: 0deg;
+    }
+    32% {
+      rotate: 2deg;
+      filter: brightness(0.91);
+    }
+    to {
+      rotate: 0deg;
+    }
+  }
+}
+@media (max-width: 700px) {
+  .cover .model img {
+    object-fit: cover;
+    object-position: center top;
+  }
+  .trio-action {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .last-title {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .cover { height: max(130vw, 510px); }
+  .cover .strap { padding-inline: 3%; }
+  .cover .strap p { max-width: 31%; }
+  .cover .strap br { display: none; }
+  .cover .strap p:last-child { text-align: right; }
+  .cover .lead-card { top: 59vw; }
+}

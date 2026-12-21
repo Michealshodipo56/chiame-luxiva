@@ -10,12 +10,14 @@ export function Rack({ pieces }: { pieces: Product[] }) {
     [drag, setDrag] = useState(0),
     [added, confirm] = useState(""),
     [variant, choose] = useState("");
-  const start = useRef<number | null>(null),
+  const [previous, setPrevious] = useState(0);
+  const start = useRef<{ x: number; y: number; id: number } | null>(null),
     moved = useRef(false);
   const { add } = useShop(),
     p = pieces[index],
     n = pieces.length;
   function go(to: number) {
+    setPrevious(index);
     select((to + n) % n);
     choose("");
     confirm("");
@@ -42,13 +44,21 @@ export function Rack({ pieces }: { pieces: Product[] }) {
           }
         }}
         onPointerDown={(e) => {
-          start.current = e.clientX;
+          if (!e.isPrimary || e.button !== 0) return;
+          start.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
           moved.current = false;
         }}
         onPointerMove={(e) => {
-          if (start.current === null) return;
-          const dx = e.clientX - start.current;
-          if (Math.abs(dx) > 8) {
+          if (start.current?.id !== e.pointerId) return;
+          const dx = e.clientX - start.current.x;
+          if (
+            !moved.current &&
+            Math.abs(e.clientY - start.current.y) > Math.max(8, Math.abs(dx))
+          ) {
+            start.current = null;
+            return;
+          }
+          if (moved.current || Math.abs(dx) > 8) {
             moved.current = true;
             e.currentTarget.setPointerCapture(e.pointerId);
             setDrag(
@@ -59,11 +69,15 @@ export function Rack({ pieces }: { pieces: Product[] }) {
             );
           }
         }}
+        onPointerLeave={() => {
+          if (!moved.current) start.current = null;
+        }}
         onPointerCancel={() => {
           start.current = null;
           setDrag(0);
         }}
-        onPointerUp={() => {
+        onPointerUp={(e) => {
+          if (start.current?.id !== e.pointerId) return;
           start.current = null;
           if (Math.abs(drag) > 0.2) go(index - Math.sign(drag));
           else setDrag(0);
@@ -81,11 +95,14 @@ export function Rack({ pieces }: { pieces: Product[] }) {
           return (
             <button
               key={item.id}
-              className="garment"
+              className={
+                "garment" +
+                (i === previous && previous !== index ? " receding" : "")
+              }
               aria-label={item.title}
               aria-pressed={index === i}
-              onClick={() => {
-                if (!moved.current) go(i);
+              onClick={(e) => {
+                if (!moved.current || e.detail === 0) go(i);
                 moved.current = false;
               }}
               style={
@@ -126,7 +143,14 @@ export function Rack({ pieces }: { pieces: Product[] }) {
           {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
         </small>
         <div key={p.id} className="detail-turn">
-          <h3>{p.title}</h3>
+          <div className="rack-title">
+            <h3>{p.title}</h3>
+            {previous !== index && (
+              <h3 className="last-title" aria-hidden="true">
+                {pieces[previous].title}
+              </h3>
+            )}
+          </div>
           <p>{p.kind}</p>
           <p>Price and availability on inquiry.</p>
           {p.variations?.length && (

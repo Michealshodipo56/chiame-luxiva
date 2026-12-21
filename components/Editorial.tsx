@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { categories, type Product } from "@/lib/catalog";
+import { useShop } from "./ShopState";
 import { Rack } from "./Rack";
 
 const campaign = "/campaign-preview.webp";
@@ -33,6 +34,8 @@ export function Editorial({
   rack: Product[];
   picks: Product[];
 }) {
+  const { add } = useShop();
+  const [addedPiece, setAddedPiece] = useState("");
   const [slide, setSlide] = useState(0),
     [portrait, setPortrait] = useState(0),
     [deck, setDeck] = useState({ card: 0, previous: 0, direction: 1 }),
@@ -50,13 +53,19 @@ export function Editorial({
       show(entry.isIntersecting),
     );
     observer.observe(strip.current!);
-    const reveals=new IntersectionObserver(entries=>{
-      for(const entry of entries) if(entry.isIntersecting){
-        entry.target.classList.add("editorial-revealed");
-        reveals.unobserve(entry.target);
-      }
-    },{threshold:.12});
-    document.querySelectorAll(".dress h2,.occasion h2,.cl-footer strong").forEach(node=>reveals.observe(node));
+    const reveals = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries)
+          if (entry.isIntersecting) {
+            entry.target.classList.add("editorial-revealed");
+            reveals.unobserve(entry.target);
+          }
+      },
+      { threshold: 0.12 },
+    );
+    document
+      .querySelectorAll(".dress h2,.occasion h2,.cl-footer strong")
+      .forEach((node) => reveals.observe(node));
     let last = -1;
     function scroll() {
       if (
@@ -282,18 +291,39 @@ export function Editorial({
       </section>
       <section className="trio">
         {picks.slice(0, 3).map((p, i) => (
-          <Link key={p.id} href={"/shop/" + p.id}>
+          <article key={p.id}>
             <strong>0{i + 1}</strong>
             <div>
-              <figure>
-                <Photo src={p.images[0]} alt={p.title} />
-              </figure>
-              <b>
-                {p.title} <i>→</i>
-              </b>
+              <Link href={"/shop/" + p.id}>
+                <figure>
+                  <Photo src={p.images[0]} alt={p.title} />
+                </figure>
+                <b>
+                  {p.title} <i>→</i>
+                </b>
+              </Link>
               <small>{p.kind}</small>
+              {p.variations?.length ? (
+                <Link className="trio-action" href={"/shop/" + p.id}>
+                  Choose options ↗
+                </Link>
+              ) : (
+                <button
+                  className="trio-action"
+                  onClick={() => {
+                    add(p);
+                    setAddedPiece(p.id);
+                  }}
+                  aria-label={"Add " + p.title + " to bag"}
+                >
+                  Add to bag ↗
+                </button>
+              )}
+              <span className="trio-status" role="status">
+                {addedPiece === p.id ? "Added to inquiry bag" : ""}
+              </span>
             </div>
-          </Link>
+          </article>
         ))}
       </section>
       <Rack pieces={rack} />

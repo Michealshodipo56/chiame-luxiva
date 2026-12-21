@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type CSSProperties } from "react";
 import { type Product } from "@/lib/catalog";
@@ -30,7 +31,7 @@ export function Rack({ pieces }: { pieces: Product[] }) {
         Room
       </h2>
       <div
-        className="track"
+        className={"track" + (drag ? " dragging" : "")}
         role="group"
         aria-label="Garment rack"
         tabIndex={0}
@@ -70,9 +71,13 @@ export function Rack({ pieces }: { pieces: Product[] }) {
       >
         <div className="fixed-rail" />
         {pieces.map((item, i) => {
-          const slot = (i - index + n) % n,
-            pos = slot + drag,
-            width = [193 / 751, 305 / 755, 181 / 756][i];
+          const slot = (i - index + n) % n;
+          const nextSlot = (slot + Math.sign(drag) + n) % n;
+          const progress = Math.abs(drag);
+          const pos = slot + (nextSlot - slot) * progress;
+          const face =
+            (slot === 0 ? 1 - progress : 0) + (nextSlot === 0 ? progress : 0);
+          const short = ["cl-061", "cl-050"].includes(item.id);
           return (
             <button
               key={item.id}
@@ -86,39 +91,40 @@ export function Rack({ pieces }: { pieces: Product[] }) {
               style={
                 {
                   "--pos": pos,
-                  "--angle": Math.max(-65, Math.min(62, pos * 54)) + "deg",
-                  "--ratio": width,
-                  zIndex: n - slot,
-                  transitionDuration: drag ? "0s" : undefined,
+                  "--face": face,
+                  "--length": short ? 0.69 : 1,
+                  zIndex: Math.round((n - pos) * 10),
                 } as CSSProperties
               }
             >
-              {Array.from({ length: 12 }, (_, j) => {
-                const u = (j + 0.5) / 12;
-                return (
-                  <span
-                    key={j}
-                    style={{
-                      left: (j / 12) * 100 + "%",
-                      backgroundImage:
-                        "url(/rail-" + item.id.slice(3) + ".webp)",
-                      backgroundPosition: (j / 11) * 100 + "% center",
-                      transform:
-                        "translateZ(" +
-                        Math.sin(Math.PI * u) * 14 +
-                        "px) rotateY(" +
-                        -Math.cos(Math.PI * u) * 15 +
-                        "deg)",
-                    }}
-                  />
-                );
-              })}
+              <div className="hanging-fabric">
+                <Image
+                  className="rack-side"
+                  alt=""
+                  draggable={false}
+                  fill
+                  unoptimized
+                  sizes="30vw"
+                  src={"/turn-" + i + ".webp"}
+                />
+                <Image
+                  className="rack-front"
+                  alt=""
+                  draggable={false}
+                  fill
+                  unoptimized
+                  sizes="30vw"
+                  src={"/rail-" + item.id.slice(3) + ".webp"}
+                />
+              </div>
             </button>
           );
         })}
       </div>
       <div className="rack-details">
-        <small>{String(index + 1).padStart(2, "0")} / 03</small>
+        <small>
+          {String(index + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+        </small>
         <div key={p.id} className="detail-turn">
           <h3>{p.title}</h3>
           <p>{p.kind}</p>
@@ -157,7 +163,10 @@ export function Rack({ pieces }: { pieces: Product[] }) {
             →
           </button>
         </div>
-        <small>Preview · illustrated garment turns</small>
+        <small>
+          Preview · illustrated garments. View details for catalogue
+          photography.
+        </small>
       </div>
     </section>
   );

@@ -35,15 +35,16 @@ export function Editorial({
 }) {
   const [slide, setSlide] = useState(0),
     [portrait, setPortrait] = useState(0),
-    [card, setCard] = useState(0),
+    [deck, setDeck] = useState({ card: 0, previous: 0, direction: 1 }),
     [collection, setCollection] = useState(0),
     [paused, pause] = useState(false),
     [visible, show] = useState(false);
   const strip = useRef<HTMLDivElement>(null),
     stack = useRef<HTMLElement>(null),
     touch = useRef(0);
-  const photos = [campaign, picks[2].images[0], rack[1].images[0]],
-    cards = [campaign, ...rack.map((p) => p.images[0]), picks[1].images[0]];
+  const { card } = deck;
+  const photos = ["/edit-0.webp", "/edit-1.webp", "/edit-2.webp"],
+    cards = [...photos, campaign, rack[1].images[0]];
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
       show(entry.isIntersecting),
@@ -71,7 +72,15 @@ export function Editorial({
       );
       if (step !== last) {
         last = step;
-        setCard(step);
+        setDeck((d) =>
+          step === d.card
+            ? d
+            : {
+                card: step,
+                previous: d.card,
+                direction: Math.sign(step - d.card),
+              },
+        );
       }
     }
     window.addEventListener("scroll", scroll, { passive: true });
@@ -81,7 +90,11 @@ export function Editorial({
     };
   }, []);
   const change = (d: number) =>
-    setCard((i) => (i + d + cards.length) % cards.length);
+    setDeck(({ card }) => ({
+      card: (card + d + cards.length) % cards.length,
+      previous: card,
+      direction: d,
+    }));
   return (
     <div className="editorial">
       <section className="cover">
@@ -206,7 +219,7 @@ export function Editorial({
       <section ref={stack} className="motion-edit">
         <h2>Form meets motion.</h2>
         <figure className="motion-banner">
-          <Photo src={campaign} />
+          <Photo src={photos[1]} />
         </figure>
         <p>Clothing designed to move with you.</p>
         <strong aria-hidden>FORM　　 MOTION</strong>
@@ -231,6 +244,15 @@ export function Editorial({
               <Photo src={cards[(card + d) % cards.length]} />
             </figure>
           ))}
+          {deck.previous !== card && (
+            <figure
+              aria-hidden
+              key={deck.previous + "to" + card}
+              className={"departing " + (deck.direction < 0 ? "reverse" : "")}
+            >
+              <Photo src={cards[deck.previous]} />
+            </figure>
+          )}
         </div>
         <button aria-label="Previous campaign card" onClick={() => change(-1)}>
           ←
@@ -269,7 +291,7 @@ export function Editorial({
       <Rack pieces={rack} />
       <section className="occasion">
         <figure>
-          <Photo src={campaign} />
+          <Photo src={photos[1]} />
         </figure>
         <div>
           <h2>The Occasion Edit</h2>
@@ -307,7 +329,13 @@ export function Editorial({
           className="collection-photo"
           href={"/shop?category=" + categories[collection].id}
         >
-          <Photo src={picks[[0, 2, 1, 3][collection]].images[0]} />
+          <Photo
+            src={
+              collection === 0
+                ? photos[2]
+                : picks[[0, 2, 1, 3][collection]].images[0]
+            }
+          />
           <b>Shop {categories[collection].name} ↗</b>
         </Link>
       </section>

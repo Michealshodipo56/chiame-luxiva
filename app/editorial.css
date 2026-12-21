@@ -772,3 +772,147 @@ body:has(.editorial) .wordmark small {
     top: calc(8.6% + var(--pos) * 4%);
   }
 }
+
+/* The hooks share the rail's 16-degree slope at every screen size. */
+.track {
+  container-type: inline-size;
+}
+.track .garment {
+  --x: calc(27 + var(--pos) * 11.2);
+  left: calc(var(--x) * 1%);
+  top: calc(5% + (var(--x) - 20) * 0.28675cqw);
+  width: 40%;
+  height: calc((91% - var(--pos) * 5%) * var(--length));
+  aspect-ratio: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition:
+    top 0.62s cubic-bezier(0.22, 0.72, 0.24, 1),
+    left 0.62s cubic-bezier(0.22, 0.72, 0.24, 1),
+    height 0.62s ease;
+}
+.hanging-fabric {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  transform: rotateY(calc((1 - var(--face)) * 14deg));
+  transition: transform 0.58s ease;
+  filter: drop-shadow(3px 9px 5px #31190f24);
+}
+.track .hanging-fabric img {
+  object-fit: contain;
+  object-position: top center;
+  pointer-events: none;
+  transition:
+    opacity 0.42s ease,
+    transform 0.58s ease;
+}
+.track .rack-front {
+  opacity: var(--face);
+  transform: rotateY(calc((1 - var(--face)) * 52deg));
+  transform-origin: 50% 0;
+}
+.track .rack-side {
+  opacity: calc(1 - var(--face));
+  transform: rotateY(calc(var(--face) * -28deg));
+  transform-origin: 50% 0;
+}
+.track .garment:after {
+  content: "";
+  position: absolute;
+  left: 39%;
+  width: 22%;
+  inset-block: 0;
+  pointer-events: auto;
+}
+.track .garment[aria-pressed="true"] .hanging-fabric {
+  animation: fabric-settle 0.7s ease-out;
+}
+@keyframes fabric-settle {
+  0% {
+    rotate: 0deg;
+  }
+  38% {
+    rotate: -1.9deg;
+  }
+  72% {
+    rotate: 0.8deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}
+.track.dragging * {
+  transition-duration: 0s !important;
+  animation: none !important;
+}
+.stack {
+  perspective: 900px;
+}
+.stack figure.departing {
+  z-index: 5;
+  pointer-events: none;
+  transform-origin: 8% 95%;
+  animation: peel-card 0.56s cubic-bezier(0.42, 0, 0.75, 0.54) both;
+}
+.stack figure.departing.reverse {
+  transform-origin: 90% 95%;
+  animation-name: peel-reverse;
+}
+@keyframes peel-card {
+  from {
+    transform: rotate(3deg);
+  }
+  to {
+    transform: translate(-95%, 10%) rotate(-32deg) rotateY(-48deg);
+    opacity: 0;
+  }
+}
+@keyframes peel-reverse {
+  from {
+    transform: rotate(3deg);
+  }
+  to {
+    transform: translate(95%, 10%) rotate(32deg) rotateY(48deg);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack .departing {
+    display: none;
+  }
+  .track * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scarlet {
+    animation: scarlet-reveal 0.48s 0.12s both;
+  }
+  .lead-card,
+  .side-card {
+    animation-delay: 0.28s;
+  }
+  .cover h1 {
+    animation-name: title-reveal;
+  }
+}
+@keyframes scarlet-reveal {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes title-reveal {
+  from {
+    clip-path: inset(0 0 85%);
+    translate: 0 0.12em;
+  }
+  to {
+    clip-path: inset(0);
+    translate: 0 0;
+  }
+}

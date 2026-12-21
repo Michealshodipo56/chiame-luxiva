@@ -50,6 +50,13 @@ export function Editorial({
       show(entry.isIntersecting),
     );
     observer.observe(strip.current!);
+    const reveals=new IntersectionObserver(entries=>{
+      for(const entry of entries) if(entry.isIntersecting){
+        entry.target.classList.add("editorial-revealed");
+        reveals.unobserve(entry.target);
+      }
+    },{threshold:.12});
+    document.querySelectorAll(".dress h2,.occasion h2,.cl-footer strong").forEach(node=>reveals.observe(node));
     let last = -1;
     function scroll() {
       if (
@@ -86,6 +93,7 @@ export function Editorial({
     window.addEventListener("scroll", scroll, { passive: true });
     return () => {
       observer.disconnect();
+      reveals.disconnect();
       window.removeEventListener("scroll", scroll);
     };
   }, []);

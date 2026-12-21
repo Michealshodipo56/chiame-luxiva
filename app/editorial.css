@@ -738,13 +738,6 @@ body:has(.editorial) .wordmark small {
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .dress h2,
-    .occasion h2,
-    .cl-footer strong {
-      animation: cl-in both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
     .occasion img {
       animation: occasion-shift both;
       animation-timeline: view();
@@ -916,3 +909,8 @@ body:has(.editorial) .wordmark small {
     translate: 0 0;
   }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+.editorial-revealed { animation:cl-in .58s ease-out both }
+}
+.collection-photo img,.occasion figure img{object-position:50% 17%}

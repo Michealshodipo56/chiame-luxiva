@@ -1052,3 +1052,68 @@ body:has(.editorial) .wordmark small {
   .fitting .track { height: 72vw; }
   .fitting h2 { font-size: 5vw; }
 }
+
+/* Frame one view inside the original catalogue contact sheets. */
+.editorial .crop-gold-front {
+  object-view-box: inset(1% 50% 0 0);
+  object-position: 50% 8%;
+}
+.editorial .crop-burgundy-front {
+  object-view-box: inset(5% 51% 0 1%);
+  object-position: 50% 9%;
+}
+.editorial .crop-print-front {
+  object-view-box: inset(0 0 0 52%);
+  object-position: 50% 9%;
+}
+
+.ticker nav {
+  flex: 0 0 50%;
+  min-width: 0;
+  gap: 0;
+  padding-inline: 0 32px;
+}
+.ticker a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  min-height: 36px;
+  letter-spacing: .11em;
+}
+.ticker a svg {
+  width: clamp(17px, 1.7vw, 27px);
+  height: auto;
+  flex: none;
+  transition: transform .22s ease;
+}
+.ticker a:hover svg,
+.ticker a:focus-visible svg {
+  transform: translateY(-2px);
+}
+.ticker:has(nav a:focus-visible) > div { animation: none; }
+
+.thumbs button img { transition: scale .3s ease, filter .3s ease; }
+.thumbs button:hover img,
+.thumbs button:focus-visible img { scale: 1.08; }
+.thumbs button:not([aria-pressed="true"]) img { filter: saturate(.75); }
+.thumbs button[aria-pressed="true"] { outline-offset: 2px; }
+.thumbs button:focus-visible { outline: 3px solid #1471d2; }
+
+@media (max-width: 500px) {
+  .ticker a {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 10px;
+    min-height: 46px;
+  }
+  .ticker nav { padding-block: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrival-photo img,
+  .dress > figure img { animation: catalogue-photo-in .48s cubic-bezier(.2,.7,.3,1) both; }
+}
+@keyframes catalogue-photo-in {
+  from { opacity: 0; scale: 1.065; }
+  to { opacity: 1; scale: 1; }
+}

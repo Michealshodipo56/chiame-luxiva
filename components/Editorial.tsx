@@ -1,5 +1,7 @@
 "use client";
-import { ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import {
+  ArrowRight, ArrowUpRight, Footprints, Gem, Pause, Play, Shirt, ShoppingBag,
+} from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -8,21 +10,37 @@ import { useShop } from "./ShopState";
 import { Rack } from "./Rack";
 
 const campaign = "/campaign-preview.webp";
+const categoryIcons = { clothing: Shirt, jewelry: Gem, bags: ShoppingBag, shoes: Footprints };
+const arrivals = [
+  { src: "/images/cl-028.webp", alt: "Gold halter dress", crop: "gold-front" },
+  { src: "/images/cl-079.webp", alt: "Burgundy evening set", crop: "burgundy-front" },
+  { src: "/images/cl-050.webp", alt: "Pink graphic tee" },
+];
+const dressLooks = [
+  arrivals[1],
+  { src: "/images/cl-002.webp", alt: "Leopard-print midi dress", crop: "print-front" },
+  arrivals[0],
+];
 function Photo({
   src,
   alt = "",
   priority = false,
+  crop,
+  sizes = "(max-width:700px) 85vw, 44vw",
 }: {
   src: string;
   alt?: string;
   priority?: boolean;
+  crop?: string;
+  sizes?: string;
 }) {
   return (
     <Image
       fill
       priority={priority}
       draggable={false}
-      sizes="(max-width:700px) 85vw, 44vw"
+      sizes={sizes}
+      className={crop ? "crop-" + crop : undefined}
       src={src}
       alt={alt}
     />
@@ -141,8 +159,8 @@ export function Editorial({
         </div>
         <div className="lead-card">
           <Link href="/shop?category=clothing">
-            <figure>
-              <Photo src={photos[slide]} />
+            <figure key={slide} className="arrival-photo">
+              <Photo {...arrivals[slide]} sizes="(max-width:700px) 29vw, 25vw" />
             </figure>
             <b>
               New arrivals <i><ArrowUpRight size={12} aria-hidden /></i>
@@ -167,7 +185,7 @@ export function Editorial({
             </b>
           </Link>
           <div className="indicators">
-            {photos.map((_, i) => (
+            {arrivals.map((_, i) => (
               <button
                 key={i}
                 aria-label={"Editorial slide " + (i + 1)}
@@ -187,15 +205,19 @@ export function Editorial({
         >
           {[0, 1].map((k) => (
             <nav key={k} aria-hidden={k === 1}>
-              {categories.map((c) => (
-                <Link
-                  tabIndex={k ? -1 : 0}
-                  key={c.id}
-                  href={"/shop?category=" + c.id}
-                >
-                  {c.name}　 •
-                </Link>
-              ))}
+              {categories.map((category) => {
+                const Icon = categoryIcons[category.id];
+                return (
+                  <Link
+                    tabIndex={k ? -1 : 0}
+                    key={category.id}
+                    href={"/shop?category=" + category.id}
+                  >
+                    <Icon aria-hidden strokeWidth={2.8} />
+                    <span>{category.name}</span>
+                  </Link>
+                );
+              })}
             </nav>
           ))}
         </div>
@@ -208,7 +230,7 @@ export function Editorial({
       </div>
       <section id="the-edit" className="dress">
         <figure key={portrait}>
-          <Photo src={photos[portrait]} />
+          <Photo {...dressLooks[portrait]} sizes="(max-width:700px) 49vw, 47vw" />
         </figure>
         <div>
           <h2>
@@ -221,14 +243,14 @@ export function Editorial({
             and your everyday life.
           </p>
           <div className="thumbs">
-            {photos.map((src, i) => (
+            {dressLooks.map((look, i) => (
               <button
-                key={src}
-                aria-label={"Editorial view " + (i + 1)}
+                key={look.src}
+                aria-label={look.alt}
                 aria-pressed={portrait === i}
                 onClick={() => setPortrait(i)}
               >
-                <Photo src={src} />
+                <Photo {...look} alt="" sizes="(max-width:700px) 14vw, 13vw" />
               </button>
             ))}
           </div>

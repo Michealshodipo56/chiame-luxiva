@@ -1024,3 +1024,31 @@ body:has(.editorial) .wordmark small {
 .ticker a{white-space:nowrap}
 .ticker button{min-width:32px;display:grid;place-items:center}
 @media(max-width:700px){.cover .pill{padding-inline:.85em}.ticker nav{min-width:max-content}}
+
+/* One perspective line ties every hook to the fixed rail. */
+.fitting {
+  background: radial-gradient(ellipse at 35% 26%, #f3eee6 0%, #e7e0d5 63%, #d8d0c4);
+  isolation: isolate;
+}
+.fitting .track { height: 42vw; }
+.track .fixed-rail {
+  left: 17%; top: 0; width: 77%;
+  height: clamp(2px, .21vw, 4px);
+  transform: rotate(27deg);
+  background: linear-gradient(#4d4842, #1b1917);
+}
+.track .garment {
+  --x: calc(29 + var(--depth) * 17.9);
+  top: calc((var(--x) - 17) * .50953cqw);
+  width: calc(59% - var(--depth) * 8%);
+  height: calc(90% - var(--depth) * 14%);
+}
+.track .hanging-fabric {
+  filter: brightness(calc(1 - var(--depth)*.025)) drop-shadow(3px 7px 4px #34251a30);
+}
+.track .garment:after { left: 30%; width: 40%; }
+.fitting .rack-details { align-self: center; }
+@media (max-width:700px) {
+  .fitting .track { height: 72vw; }
+  .fitting h2 { font-size: 5vw; }
+}

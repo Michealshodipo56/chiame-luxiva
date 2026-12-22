@@ -5,6 +5,15 @@ import { useRef, useState, type CSSProperties } from "react";
 import { type Product } from "@/lib/catalog";
 import { useShop } from "./ShopState";
 
+const garmentDescriptions: Record<string, string> = {
+  "cl-055": "Black tee with a red fruit graphic",
+  "cl-061": "White tee with a small chest motif",
+  "cl-001": "Scarlet off-shoulder dress",
+  "cl-005": "Leopard-print trousers",
+  "cl-050": "Pink fruit graphic tee",
+  "cl-079": "Burgundy evening set",
+};
+
 export function Rack({ pieces }: { pieces: Product[] }) {
   const [index, select] = useState(0),
     [drag, setDrag] = useState(0),
@@ -91,7 +100,9 @@ export function Rack({ pieces }: { pieces: Product[] }) {
           const pos = slot + (nextSlot - slot) * progress;
           const face =
             (slot === 0 ? 1 - progress : 0) + (nextSlot === 0 ? progress : 0);
-          const short = ["cl-061", "cl-050"].includes(item.id);
+          // Equal hanger spacing in world space compresses toward the back.
+          const depth = pos / (1 + 0.14 * pos);
+          const asset = "/fitting/" + item.id.slice(3);
           return (
             <button
               key={item.id}
@@ -109,7 +120,7 @@ export function Rack({ pieces }: { pieces: Product[] }) {
                 {
                   "--pos": pos,
                   "--face": face,
-                  "--length": short ? 0.69 : 1,
+                  "--depth": depth,
                   zIndex: Math.round((n - pos) * 10),
                 } as CSSProperties
               }
@@ -122,7 +133,7 @@ export function Rack({ pieces }: { pieces: Product[] }) {
                   fill
                   unoptimized
                   sizes="30vw"
-                  src={"/turn-" + i + ".webp"}
+                  src={asset + "-1.webp"}
                 />
                 <Image
                   className="rack-front"
@@ -131,7 +142,7 @@ export function Rack({ pieces }: { pieces: Product[] }) {
                   fill
                   unoptimized
                   sizes="30vw"
-                  src={"/rail-" + item.id.slice(3) + ".webp"}
+                  src={asset + "-0.webp"}
                 />
               </div>
             </button>
@@ -151,7 +162,7 @@ export function Rack({ pieces }: { pieces: Product[] }) {
               </h3>
             )}
           </div>
-          <p>{p.kind}</p>
+          <p>{garmentDescriptions[p.id] ?? p.kind}</p>
           <p>Price and availability on inquiry.</p>
           {p.variations?.length && (
             <select

@@ -48,7 +48,7 @@ export function Editorial({
     touch = useRef(0);
   const { card } = deck;
   const photos = ["/edit-0.webp", "/edit-1.webp", "/edit-2.webp"],
-    cards = [...photos, campaign, rack[1].images[0]];
+    cards = [...photos, campaign, "/images/cl-028.webp"];
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
       show(entry.isIntersecting),

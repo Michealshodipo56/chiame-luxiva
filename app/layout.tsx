@@ -16,12 +16,12 @@ export const metadata: Metadata = {
     description: 'Clothing, jewelry, bags and shoes from CHIAMÉ LUXIVA.',
     siteName: 'CHIAMÉ LUXIVA',
     type: 'website',
-    images: [{url:'/social-preview-v2.png',width:1200,height:630,alt:'CHIAMÉ LUXIVA scarlet fashion homepage'}],
+    images: [{url:'/social-preview-v3.jpg',width:1200,height:630,alt:'CHIAMÉ LUXIVA editorial campaign card featuring a scarlet suit'}],
   },
   twitter: {
     card:'summary_large_image',
     title:'CHIAMÉ LUXIVA | Fashion and Accessories',
-    images:['/social-preview-v2.png'],
+    images:['/social-preview-v3.jpg'],
   },
 };
 

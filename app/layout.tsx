@@ -10,7 +10,19 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_
 export const metadata: Metadata = {
   title: { default: 'CHIAMÉ LUXIVA | Fashion and Accessories', template: '%s | CHIAMÉ LUXIVA' },
   description: 'Explore the CHIAMÉ LUXIVA edit of clothing, jewelry, bags and shoes. Style a look and inquire directly with the boutique in Nigeria.',
-  ...(siteUrl ? {metadataBase:new URL(siteUrl),openGraph:{images:['/hero.webp']}} : {}),
+  metadataBase: new URL(siteUrl || 'https://chiame-luxiva.vercel.app'),
+  openGraph: {
+    title: 'CHIAMÉ LUXIVA | Fashion and Accessories',
+    description: 'Clothing, jewelry, bags and shoes from CHIAMÉ LUXIVA.',
+    siteName: 'CHIAMÉ LUXIVA',
+    type: 'website',
+    images: [{url:'/social-preview-v2.png',width:1200,height:630,alt:'CHIAMÉ LUXIVA scarlet fashion homepage'}],
+  },
+  twitter: {
+    card:'summary_large_image',
+    title:'CHIAMÉ LUXIVA | Fashion and Accessories',
+    images:['/social-preview-v2.png'],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

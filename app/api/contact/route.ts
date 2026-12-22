@@ -48,7 +48,7 @@ export async function POST(request:NextRequest) {
       headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','Idempotency-Key':'contact/'+id+'/'+digest},
       body:JSON.stringify({
         from:process.env.RESEND_FROM_EMAIL || 'CHIAMÉ LUXIVA <onboarding@resend.dev>',
-        to:[email],
+        to:[email.toLowerCase()],
         subject:'Website inquiry from '+name,
         text:'New CHIAMÉ LUXIVA website inquiry\n\nName: '+name+'\n\nDescription:\n'+description,
       }),
@@ -56,7 +56,8 @@ export async function POST(request:NextRequest) {
     });
     if (!response.ok) {
       const result = await response.json().catch(() => ({}));
-      console.error('Contact email rejected', response.status, result.name || 'provider_error');
+      const reason = typeof result.message === 'string' ? result.message.replace(/re_[A-Za-z0-9_-]+/g, '[redacted]').slice(0, 600) : 'No provider message';
+      console.error('Contact email rejected', response.status, result.name || 'provider_error', reason);
       return NextResponse.json({error:'Your message could not be sent. Please try again or call the boutique.'},{status:502});
     }
     return NextResponse.json({ok:true});

@@ -53,7 +53,7 @@ export function Header() {
     return () => document.removeEventListener("keydown", key);
   }, [open]);
   return (
-    <header className={path === "/" ? "header overlay" : "header"}>
+    <header className={path === "/" ? "header overlay" : "header interior-header"}>
       <Link href="/" aria-label="CHIAMÉ LUXIVA home">
         <Wordmark />
       </Link>
@@ -70,13 +70,18 @@ export function Header() {
               ["Collections", "/#collections"],
             ]
           : [
-              ["Collections", "/shop"],
+              ["Shop", "/shop"],
               ["The Edit", "/#the-edit"],
               ["Style Lab", "/studio"],
               ["Contact", "/contact"],
             ]
         ).map(([label, href]) => (
-          <Link key={label} href={href} onClick={() => setOpen(false)}>
+          <Link
+            key={label}
+            href={href}
+            aria-current={path !== "/" && (path === href || (href === "/shop" && path.startsWith("/shop/"))) ? "page" : undefined}
+            onClick={() => setOpen(false)}
+          >
             {label}
           </Link>
         ))}
@@ -127,7 +132,7 @@ export function Footer() {
       </footer>
     );
   return (
-    <footer className="footer">
+    <footer className="footer interior-footer">
       <div className="footer-top">
         <Link href="/">
           <Wordmark />
@@ -155,6 +160,7 @@ export function Footer() {
           <a href={"mailto:" + email}>{email}</a>
         </div>
       </div>
+      <strong className="interior-footer-wordmark" aria-hidden>CHIAMÉ LUXIVA</strong>
       <div className="footer-base">
         © {new Date().getFullYear()} CHIAMÉ LUXIVA{" "}
         <a href="#top">Back to top ↑</a>

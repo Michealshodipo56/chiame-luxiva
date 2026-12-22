@@ -1,56 +1,62 @@
 'use client';
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
+const draftKey = 'chiame-contact-draft';
 export function ContactForm() {
   const [sending, setSending] = useState(false);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [requestId, setRequestId] = useState('');
   const [status, setStatus] = useState('');
   const [failed, setFailed] = useState(false);
-  const attempt = useRef<{body:string;id:string} | null>(null);
-  const busy = useRef(false);
 
-  async function send(event:FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy.current) return;
-    const form = event.currentTarget;
-    const fields = new FormData(form);
-    const body = JSON.stringify({
-      name: String(fields.get('name') || '').trim(),
-      description: String(fields.get('description') || '').trim(),
-      website: String(fields.get('website') || ''),
-    });
-    if (attempt.current?.body !== body) attempt.current = {body, id:crypto.randomUUID()};
-    busy.current = true;
-    setSending(true);
-    setStatus('');
-    setFailed(false);
+  useEffect(() => {
+    const result = new URLSearchParams(location.search).get('message');
+    let id = crypto.randomUUID();
     try {
-      const response = await fetch('/api/contact', {
-        method:'POST',
-        headers:{'Content-Type':'application/json','Idempotency-Key':attempt.current.id},
-        body,
-      });
-      if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.error || 'Your message could not be sent. Please try again.');
+      if (result === 'sent') {
+        sessionStorage.removeItem(draftKey);
+      } else {
+        const draft = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
+        if (draft && typeof draft.name === 'string' && typeof draft.description === 'string') {
+          setName(draft.name);
+          setDescription(draft.description);
+          if (typeof draft.requestId === 'string') id = draft.requestId;
+        }
       }
-      setStatus('Your message has been sent to the boutique.');
-      form.reset();
-      attempt.current = null;
-    } catch (error) {
+    } catch {}
+    setRequestId(id);
+    if (result === 'sent') setStatus('Your message has been sent to the boutique.');
+    if (result === 'error') {
       setFailed(true);
-      setStatus(error instanceof Error ? error.message : 'Your message could not be sent. Please try again.');
-    } finally {
-      busy.current = false;
-      setSending(false);
+      setStatus('Your message could not be sent. Please try again or call the boutique.');
     }
+    if (result === 'limited') {
+      setFailed(true);
+      setStatus('Please wait a few minutes before sending another message.');
+    }
+  }, []);
+
+  function send(event:FormEvent<HTMLFormElement>) {
+    if (sending) { event.preventDefault(); return; }
+    const fields = new FormData(event.currentTarget);
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify({
+        name:String(fields.get('name') || ''),
+        description:String(fields.get('description') || ''),
+        requestId:String(fields.get('requestId') || ''),
+      }));
+    } catch {}
+    setSending(true);
   }
 
-  return <form className="boutique-contact-form" onSubmit={send} aria-busy={sending}>
+  return <form className="boutique-contact-form" action="/api/contact" method="post" onSubmit={send} aria-busy={sending}>
+    <input type="hidden" name="requestId" value={requestId} />
     <label htmlFor="contact-name">Your name</label>
-    <input id="contact-name" name="name" autoComplete="name" required minLength={2} maxLength={100} disabled={sending} />
+    <input id="contact-name" name="name" autoComplete="name" required minLength={2} maxLength={100} value={name} onChange={event => {setName(event.target.value);setRequestId(crypto.randomUUID());}} />
     <label htmlFor="contact-description">Description</label>
-    <textarea id="contact-description" name="description" required minLength={10} maxLength={5000} rows={6} disabled={sending} placeholder="Tell us what you need…" aria-describedby="contact-help" />
+    <textarea id="contact-description" name="description" required minLength={10} maxLength={5000} rows={6} value={description} onChange={event => {setDescription(event.target.value);setRequestId(crypto.randomUUID());}} placeholder="Tell us what you need…" aria-describedby="contact-help" />
     <p id="contact-help">Include your email or phone number in your message if you’d like a reply.</p>
     <div className="contact-honeypot" aria-hidden="true">
       <label htmlFor="contact-website">Website</label>

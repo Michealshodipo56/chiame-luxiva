@@ -48,3 +48,20 @@ dialog{padding:0;border:1px solid #8e879078;background:var(--paper);color:var(--
     @keyframes editorial-mask{from{clip-path:inset(0 0 21% 13%);transform:translateY(22px)}to{clip-path:inset(0);transform:none}}
   }
 }
+
+.header .nav .menu-bag { display:flex;align-items:center;gap:7px; }
+.header .nav a { font-size:clamp(10px,.85vw,13px); }
+.header .nav { gap:clamp(10px,1.4vw,22px); }
+@media (min-width:761px) and (max-width:1100px) {
+  .header,.interior-header { display:flex; }
+  body:has(.editorial) .header > a { position:static;transform:none; }
+  .header .header-actions { margin-left:auto; }
+  .header .header-actions .menu-button { display:grid; }
+  .header .nav { display:none; }
+  .header .nav.open { display:grid;position:absolute;top:100%;left:var(--pad);right:var(--pad);padding:12px;background:#14141c;color:#fff;border:1px solid #eee4d864;gap:0; }
+  .header .nav.open > a { padding:13px; }
+}
+@media(max-width:1100px) {
+  .header .nav .menu-bag { border-top:1px solid #8886;margin-top:6px; }
+  .header .nav a { font-size:13px; }
+}

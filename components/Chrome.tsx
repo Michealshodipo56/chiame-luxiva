@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Heart, Menu, Search, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, Heart, Menu, MessageCircle, Search, ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 import { categories, email, phone, phoneDisplay } from "@/lib/catalog";
 import { useShop } from "./ShopState";
@@ -68,6 +68,7 @@ export function Header() {
               ["Shop", "/shop"],
               ["New in", "/#the-edit"],
               ["Collections", "/#collections"],
+              ["Contact", "/contact"],
             ]
           : [
               ["Shop", "/shop"],
@@ -85,6 +86,10 @@ export function Header() {
             {label}
           </Link>
         ))}
+        <Link href="/inquiry" className="menu-bag" onClick={() => setOpen(false)} aria-label={`Inquiry bag, ${count} selected pieces`}>
+          <ShoppingBag size={18} aria-hidden />
+          <span>Inquiry bag ({count})</span>
+        </Link>
       </nav>
       <div className="header-actions">
         <Link href="/shop?search=1" aria-label="Search the catalogue">
@@ -93,12 +98,8 @@ export function Header() {
         <Link href="/shop?saved=1" aria-label="Saved pieces">
           <Heart />
         </Link>
-        <Link
-          href="/inquiry"
-          aria-label={`Inquiry bag, ${count} selected pieces`}
-        >
-          <ShoppingBag />
-          {count > 0 && <span>{count}</span>}
+        <Link href="/contact" aria-label="Contact the boutique">
+          <MessageCircle />
         </Link>
         <button
           type="button"

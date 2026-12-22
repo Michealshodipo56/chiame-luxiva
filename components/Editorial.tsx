@@ -17,10 +17,16 @@ const arrivals = [
   { src: "/images/cl-050.webp", alt: "Pink graphic tee" },
 ];
 const dressLooks = [
-  { src: "/images/cl-001.webp", alt: "Scarlet off-shoulder mini dress", crop: "scarlet-dress" },
+  { src: "/images/cl-050.webp", alt: "Pink graphic tee styled with denim shorts", crop: "streetwear" },
   { src: "/images/cl-137.webp", alt: "Gold necklace and earrings set", crop: "gold-jewelry" },
   { src: "/images/cl-055.webp", alt: "Black graphic tee with denim shorts", crop: "streetwear" },
 ];
+const collectionPhotos = {
+  clothing: { src: "/images/cl-005.webp", alt: "Ivory polo styled with dark trousers", crop: "collection-outfit" },
+  jewelry: { src: "/images/cl-083.webp", alt: "Silver-tone necklace and earrings on a black display" },
+  bags: { src: "/images/cl-071.webp", alt: "Pink top-handle bag on display" },
+  shoes: { src: "/images/cl-236.webp", alt: "Pink embellished sandals" },
+};
 function Photo({
   src,
   alt = "",
@@ -61,6 +67,12 @@ export function Editorial({
     [collection, setCollection] = useState(0),
     [paused, pause] = useState(false),
     [visible, show] = useState(false);
+  const [collectionVisible, setCollectionVisible] = useState(false);
+  const [rotationPaused, setRotationPaused] = useState(false);
+  const [collectionHovered, setCollectionHovered] = useState(false);
+  const [collectionFocused, setCollectionFocused] = useState(false);
+  const collectionSection = useRef<HTMLElement>(null);
+  const activeCategory = categories[collection];
   const strip = useRef<HTMLDivElement>(null),
     stack = useRef<HTMLElement>(null),
     touch = useRef(0);
@@ -125,6 +137,23 @@ export function Editorial({
       window.removeEventListener("scroll", scroll);
     };
   }, []);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) setRotationPaused(true);
+    const observer = new IntersectionObserver(([entry]) =>
+      setCollectionVisible(entry.isIntersecting),
+    );
+    observer.observe(collectionSection.current!);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!collectionVisible || rotationPaused || collectionHovered || collectionFocused) return;
+    const timer = window.setTimeout(() => {
+      setCollection((collection + 1) % categories.length);
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [collection, collectionVisible, rotationPaused, collectionHovered, collectionFocused]);
+
   const change = (d: number) =>
     setDeck(({ card }) => ({
       card: (card + d + cards.length) % cards.length,
@@ -257,12 +286,12 @@ export function Editorial({
         </div>
       </section>
       <section ref={stack} className="motion-edit">
-        <h2>Form meets motion.</h2>
+        <h2>The Style Edit.</h2>
         <figure className="motion-banner">
           <Photo src={photos[1]} />
         </figure>
-        <p>Clothing designed to move with you.</p>
-        <strong aria-hidden>FORM　　 MOTION</strong>
+        <p>Statement pieces for whatever’s on your calendar.</p>
+        <strong aria-hidden>THE　　 EDIT</strong>
         <div className="ribbon" aria-hidden>
           CHIAMÉ LUXIVA　✶　CHIAMÉ LUXIVA　✶　CHIAMÉ LUXIVA　✶　CHIAMÉ LUXIVA
         </div>
@@ -301,14 +330,10 @@ export function Editorial({
           →
         </button>
         <aside>
-          Sculptural shapes, fluid movement
-          <br />
-          and bold expression.
+          For plans worth dressing up for.
         </aside>
         <aside>
-          Pieces that work
-          <br />
-          as hard as you do.
+          Wear it your way.
         </aside>
         <small>0{card + 1} / 05</small>
       </section>
@@ -366,7 +391,17 @@ export function Editorial({
           </Link>
         </div>
       </section>
-      <section className="collections" id="collections">
+      <section
+        ref={collectionSection}
+        className="collections"
+        id="collections"
+        onPointerEnter={(event) => { if (event.pointerType === "mouse") setCollectionHovered(true); }}
+        onPointerLeave={() => setCollectionHovered(false)}
+        onFocus={(event) => setCollectionFocused(!event.target.closest(".collection-rotation"))}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) setCollectionFocused(false);
+        }}
+      >
         <h2>
           Our
           <br />
@@ -386,19 +421,24 @@ export function Editorial({
             </button>
           ))}
         </div>
-        <Link
-          className="collection-photo"
-          href={"/shop?category=" + categories[collection].id}
-        >
-          <Photo
-            src={
-              collection === 0
-                ? photos[2]
-                : picks[[0, 2, 1, 3][collection]].images[0]
-            }
-          />
-          <b>Shop {categories[collection].name} ↗</b>
-        </Link>
+        <div className="collection-preview">
+          <Link className="collection-photo" href={"/shop?category=" + activeCategory.id}>
+            <Photo
+              key={activeCategory.id}
+              {...collectionPhotos[activeCategory.id]}
+              sizes="(max-width:700px) 50vw, 43vw"
+            />
+            <b>Shop {activeCategory.name} ↗</b>
+          </Link>
+          <button
+            type="button"
+            className="collection-rotation"
+            aria-label={rotationPaused ? "Play collection rotation" : "Pause collection rotation"}
+            onClick={() => setRotationPaused(!rotationPaused)}
+          >
+            {rotationPaused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+          </button>
+        </div>
       </section>
     </div>
   );

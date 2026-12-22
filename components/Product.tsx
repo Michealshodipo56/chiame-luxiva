@@ -15,7 +15,6 @@ export function ContactActions({ subject, body, compact=false }: { subject:strin
   }
   return <div className="contact-actions">
     <a className="button cobalt" href={links.mail}>Email inquiry <ArrowUpRight size={16}/></a>
-    <a className="button outline" href={links.web} target="_blank" rel="noreferrer">Open Gmail <ArrowUpRight size={16}/></a>
     {!compact && <><a className="text-link" href={'tel:'+phone}>Call the boutique</a><button type="button" className="quiet" onClick={()=>copy(email,'Email address')}>Copy email address</button>{body && <button type="button" className="quiet" onClick={()=>copy(body,'Inquiry')}>Copy inquiry</button>}</>}
     <span className="status" role="status">{copied}</span>
   </div>;

@@ -17,9 +17,9 @@ const arrivals = [
   { src: "/images/cl-050.webp", alt: "Pink graphic tee" },
 ];
 const dressLooks = [
-  arrivals[1],
-  { src: "/images/cl-002.webp", alt: "Leopard-print midi dress", crop: "print-front" },
-  arrivals[0],
+  { src: "/images/cl-001.webp", alt: "Scarlet off-shoulder mini dress", crop: "scarlet-dress" },
+  { src: "/images/cl-137.webp", alt: "Gold necklace and earrings set", crop: "gold-jewelry" },
+  { src: "/images/cl-055.webp", alt: "Black graphic tee with denim shorts", crop: "streetwear" },
 ];
 function Photo({
   src,

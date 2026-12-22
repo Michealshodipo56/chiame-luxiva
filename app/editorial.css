@@ -1062,9 +1062,15 @@ body:has(.editorial) .wordmark small {
   object-view-box: inset(5% 51% 0 1%);
   object-position: 50% 9%;
 }
-.editorial .crop-print-front {
-  object-view-box: inset(0 0 0 52%);
-  object-position: 50% 9%;
+.editorial .crop-scarlet-dress {
+  object-view-box: inset(50% 61% 12% 5%);
+  object-position: 50% 4%;
+}
+.editorial .crop-gold-jewelry {
+  object-position: 50% 44%;
+}
+.editorial .crop-streetwear {
+  object-position: 50% 17%;
 }
 
 .ticker nav {

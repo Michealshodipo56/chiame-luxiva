@@ -737,22 +737,6 @@ body:has(.editorial) .wordmark small {
 .rack-details .detail-turn > button {
   color: white;
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .occasion img {
-      animation: occasion-shift both;
-      animation-timeline: view();
-    }
-  }
-}
-@keyframes occasion-shift {
-  from {
-    object-position: 50% 8%;
-  }
-  to {
-    object-position: 50% 32%;
-  }
-}
 @media (max-width: 700px) {
   .motion-banner {
     display: none;
@@ -1062,9 +1046,8 @@ body:has(.editorial) .wordmark small {
   object-view-box: inset(5% 51% 0 1%);
   object-position: 50% 9%;
 }
-.editorial .crop-collection-outfit {
-  object-view-box: inset(0 51% 0 0);
-  object-position: 50% 12%;
+.editorial .crop-pearls {
+  object-position: 50% 54%;
 }
 .editorial .crop-gold-jewelry {
   object-position: 50% 44%;
@@ -1141,9 +1124,52 @@ body:has(.editorial) .wordmark small {
   color: white;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .collection-photo img { animation: catalogue-photo-in .45s ease-out both; }
+  .collection-visual { animation: collection-fade .35s ease-out both; }
 }
 @media (max-width: 500px) {
   .motion-edit > p { letter-spacing: .16em; }
   .collection-photo b { font-size: 12px; }
 }
+
+/* Use the original photo pixels while framing a single panel of a catalogue sheet. */
+.photo-window {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+}
+.photo-panel {
+  --unit: min(calc(100cqw / var(--crop-width)), calc(100cqh / var(--crop-height)));
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(var(--crop-width) * var(--unit));
+  height: calc(var(--crop-height) * var(--unit));
+  overflow: hidden;
+}
+.editorial .photo-panel img {
+  max-width: none;
+  width: calc(var(--source-width) * var(--unit)) !important;
+  height: calc(var(--source-height) * var(--unit)) !important;
+  inset: calc(-1 * var(--crop-y) * var(--unit)) auto auto calc(-1 * var(--crop-x) * var(--unit)) !important;
+  object-fit: fill;
+}
+.occasion figure { background: linear-gradient(112deg, #9c6747, #c08b62 48%, #342e34); }
+.occasion .photo-panel {
+  --unit: min(calc(100cqw / var(--crop-width)), calc(100cqh / 490));
+  top: 0;
+  transform: translateX(-50%);
+}
+.collection-photo[data-category="clothing"] { background: #d9d6d0; }
+.collection-photo[data-category="jewelry"] { background: #153c41; }
+.collection-photo[data-category="bags"] { background: #ded9cf; }
+.collection-photo[data-category="shoes"] { background: #e4dbd0; }
+.collection-visual {
+  position: absolute;
+  inset: 9px 12px 36px;
+}
+.collection-visual img { object-fit: contain; object-position: center; }
+@keyframes collection-fade { from { opacity: 0; } }
+
+.collection-photo b { display: flex; align-items: center; gap: 4px; }

@@ -4,7 +4,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { categories, type Product } from "@/lib/catalog";
 import { useShop } from "./ShopState";
 import { Rack } from "./Rack";
@@ -17,30 +17,32 @@ const arrivals = [
   { src: "/images/cl-050.webp", alt: "Pink graphic tee" },
 ];
 const dressLooks = [
-  { src: "/images/cl-050.webp", alt: "Pink graphic tee styled with denim shorts", crop: "streetwear" },
+  { src: "/images/cl-090.webp", alt: "Pearl necklace styled with a white neckline", crop: "pearls" },
   { src: "/images/cl-137.webp", alt: "Gold necklace and earrings set", crop: "gold-jewelry" },
   { src: "/images/cl-055.webp", alt: "Black graphic tee with denim shorts", crop: "streetwear" },
 ];
 const collectionPhotos = {
-  clothing: { src: "/images/cl-005.webp", alt: "Ivory polo styled with dark trousers", crop: "collection-outfit" },
-  jewelry: { src: "/images/cl-083.webp", alt: "Silver-tone necklace and earrings on a black display" },
-  bags: { src: "/images/cl-071.webp", alt: "Pink top-handle bag on display" },
-  shoes: { src: "/images/cl-236.webp", alt: "Pink embellished sandals" },
+  clothing: { src: "/images/cl-061.webp", alt: "White graphic tee laid flat", frame: [818, 1000, 23, 583, 391, 342] },
+  jewelry: { src: "/images/cl-161.webp", alt: "Gold-tone collar and matching jewelry on teal velvet" },
+  bags: { src: "/images/cl-030.webp", alt: "Five shoulder bags in neutral and bright colors" },
+  shoes: { src: "/images/cl-129.webp", alt: "Neutral embellished sandals shown as a pair", frame: [768, 1000, 0, 30, 768, 900] },
 };
 function Photo({
   src,
   alt = "",
   priority = false,
   crop,
+  frame,
   sizes = "(max-width:700px) 85vw, 44vw",
 }: {
   src: string;
   alt?: string;
   priority?: boolean;
   crop?: string;
+  frame?: number[];
   sizes?: string;
 }) {
-  return (
+  const image = (
     <Image
       fill
       priority={priority}
@@ -50,6 +52,21 @@ function Photo({
       src={src}
       alt={alt}
     />
+  );
+  if (!frame) return image;
+  const [imageWidth, imageHeight, x, y, width, height] = frame;
+  const dimensions = {
+    "--crop-width": width,
+    "--crop-height": height,
+    "--source-width": imageWidth,
+    "--source-height": imageHeight,
+    "--crop-x": x,
+    "--crop-y": y,
+  } as CSSProperties;
+  return (
+    <span className="photo-window" style={dimensions}>
+      <span className="photo-panel">{image}</span>
+    </span>
   );
 }
 export function Editorial({
@@ -377,7 +394,12 @@ export function Editorial({
       <Rack pieces={rack} />
       <section className="occasion">
         <figure>
-          <Photo src={photos[1]} />
+          <Photo
+            src="/images/cl-182.webp"
+            alt="Navy evening look styled with sculptural gold earrings"
+            frame={[860, 860, 0, 20, 427, 820]}
+            sizes="(max-width:700px) 46vw, 43vw"
+          />
         </figure>
         <div>
           <h2>The Occasion Edit</h2>
@@ -422,13 +444,14 @@ export function Editorial({
           ))}
         </div>
         <div className="collection-preview">
-          <Link className="collection-photo" href={"/shop?category=" + activeCategory.id}>
-            <Photo
-              key={activeCategory.id}
-              {...collectionPhotos[activeCategory.id]}
-              sizes="(max-width:700px) 50vw, 43vw"
-            />
-            <b>Shop {activeCategory.name} ↗</b>
+          <Link className="collection-photo" data-category={activeCategory.id} href={"/shop?category=" + activeCategory.id}>
+            <span className="collection-visual" key={activeCategory.id}>
+              <Photo
+                {...collectionPhotos[activeCategory.id]}
+                sizes="(max-width:700px) 50vw, 43vw"
+              />
+            </span>
+            <b>Shop {activeCategory.name} <ArrowUpRight size={13} aria-hidden /></b>
           </Link>
           <button
             type="button"

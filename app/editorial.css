@@ -316,7 +316,8 @@ body:has(.editorial) .wordmark small {
   transform: rotate(13deg);
   background: #b31520;
   font-size: 3vw;
-  padding: 0.5vw;
+  padding-block: 0.5vw;
+  overflow: hidden;
 }
 .stack {
   position: absolute;
@@ -1173,3 +1174,37 @@ body:has(.editorial) .wordmark small {
 @keyframes collection-fade { from { opacity: 0; } }
 
 .collection-photo b { display: flex; align-items: center; gap: 4px; }
+
+.ribbon-track,
+.ribbon-group {
+  display: flex;
+  width: max-content;
+}
+.ribbon-track { animation: ribbon-scroll 22s linear infinite; }
+.ribbon-group { flex: none; min-width: 120vw; justify-content: space-around; }
+.ribbon-group span { display: inline-flex; align-items: center; gap: .85em; padding-inline-end: .85em; }
+.ribbon-group b { font-family: inherit; line-height: 1; }
+@keyframes ribbon-scroll { to { transform: translateX(-50%); } }
+.motion-edit > .ribbon-control {
+  top: auto;
+  right: 5.5vw;
+  bottom: 1.1vw;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: #21201f;
+}
+.motion-edit aside + aside { bottom: max(3.9vw, 38px); }
+.motion-edit .crop-campaign-card { object-position: center top; }
+.stack .photo-panel {
+  --unit: max(calc(100cqw / var(--crop-width)), calc(100cqh / var(--crop-height)));
+}
+.motion-banner img { object-position: 50% 44%; }
+@media (max-width: 700px) {
+  .motion-edit .ribbon { font-size: max(12px, 3vw); padding-block: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-edit > .ribbon-control { display: none; }
+}

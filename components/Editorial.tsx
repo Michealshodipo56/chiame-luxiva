@@ -27,6 +27,14 @@ const collectionPhotos = {
   bags: { src: "/images/cl-030.webp", alt: "Five shoulder bags in neutral and bright colors" },
   shoes: { src: "/images/cl-129.webp", alt: "Neutral embellished sandals shown as a pair", frame: [768, 1000, 0, 30, 768, 900] },
 };
+const styleCards = [
+  { src: campaign, alt: "Campaign portrait in a scarlet suit", crop: "campaign-card" },
+  { src: "/images/cl-002.webp", alt: "Leopard-print midi dress", frame: [746, 1000, 390, 83, 352, 845] },
+  { src: "/images/cl-135.webp", alt: "Sculptural gold earrings" },
+  { src: "/images/cl-073.webp", alt: "Silver top-handle bag with jewel accents", frame: [774, 1000, 0, 130, 774, 750] },
+  { src: "/images/cl-208.webp", alt: "Gold and black strappy heels styled with an evening dress" },
+];
+const ribbonRepeats = [0, 1, 2, 3, 4, 5];
 function Photo({
   src,
   alt = "",
@@ -94,8 +102,13 @@ export function Editorial({
     stack = useRef<HTMLElement>(null),
     touch = useRef(0);
   const { card } = deck;
-  const photos = ["/edit-0.webp", "/edit-1.webp", "/edit-2.webp"],
-    cards = [...photos, campaign, "/images/cl-028.webp"];
+  const [ribbonVisible, setRibbonVisible] = useState(false);
+  const [ribbonPaused, setRibbonPaused] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setRibbonVisible(entry.isIntersecting));
+    observer.observe(stack.current!);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
       show(entry.isIntersecting),
@@ -126,11 +139,11 @@ export function Editorial({
       const step = Math.max(
         0,
         Math.min(
-          4,
+          styleCards.length - 1,
           Math.floor(
             ((innerHeight * 0.85 - box.top) /
               (box.height + innerHeight * 0.4)) *
-              5,
+              styleCards.length,
           ),
         ),
       );
@@ -173,7 +186,7 @@ export function Editorial({
 
   const change = (d: number) =>
     setDeck(({ card }) => ({
-      card: (card + d + cards.length) % cards.length,
+      card: (card + d + styleCards.length) % styleCards.length,
       previous: card,
       direction: d,
     }));
@@ -302,15 +315,21 @@ export function Editorial({
           </div>
         </div>
       </section>
-      <section ref={stack} className="motion-edit">
+      <section ref={stack} className="motion-edit" id="style-edit">
         <h2>The Style Edit.</h2>
         <figure className="motion-banner">
-          <Photo src={photos[1]} />
+          <Photo src="/images/cl-146.webp" alt="Gold statement earring styled with a sage top" />
         </figure>
         <p>Statement pieces for whatever’s on your calendar.</p>
         <strong aria-hidden>THE　　 EDIT</strong>
         <div className="ribbon" aria-hidden>
-          CHIAMÉ LUXIVA　✶　CHIAMÉ LUXIVA　✶　CHIAMÉ LUXIVA　✶　CHIAMÉ LUXIVA
+          <div className="ribbon-track" style={{ animationPlayState: ribbonPaused || !ribbonVisible ? "paused" : "running" }}>
+            {[0, 1].map((copy) => (
+              <div className="ribbon-group" key={copy}>
+                {ribbonRepeats.map((repeat) => <span key={repeat}>CHIAMÉ LUXIVA <b>✶</b></span>)}
+              </div>
+            ))}
+          </div>
         </div>
         <div
           className="stack"
@@ -327,7 +346,7 @@ export function Editorial({
               key={card + "-" + d}
               style={{ rotate: ["3deg", "-5deg", "7deg"][d] }}
             >
-              <Photo src={cards[(card + d) % cards.length]} />
+              <Photo {...styleCards[(card + d) % styleCards.length]} sizes="(max-width:700px) 44vw, 30vw" />
             </figure>
           ))}
           {deck.previous !== card && (
@@ -336,7 +355,7 @@ export function Editorial({
               key={deck.previous + "to" + card}
               className={"departing " + (deck.direction < 0 ? "reverse" : "")}
             >
-              <Photo src={cards[deck.previous]} />
+              <Photo {...styleCards[deck.previous]} sizes="(max-width:700px) 44vw, 30vw" />
             </figure>
           )}
         </div>
@@ -352,7 +371,15 @@ export function Editorial({
         <aside>
           Wear it your way.
         </aside>
-        <small>0{card + 1} / 05</small>
+        <small>{String(card + 1).padStart(2, "0")} / {String(styleCards.length).padStart(2, "0")}</small>
+        <button
+          type="button"
+          className="ribbon-control"
+          aria-label={ribbonPaused ? "Play ribbon animation" : "Pause ribbon animation"}
+          onClick={() => setRibbonPaused(!ribbonPaused)}
+        >
+          {ribbonPaused ? <Play size={15} aria-hidden /> : <Pause size={15} aria-hidden />}
+        </button>
       </section>
       <section className="trio">
         {picks.slice(0, 3).map((p, i) => (

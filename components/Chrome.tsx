@@ -112,10 +112,6 @@ export function Header() {
           <Menu />
         </button>
       </div>
-      <Link href="/contact" className="floating-contact" aria-label="Contact the boutique">
-        <MessageCircle size={22} aria-hidden />
-        <span>Contact</span>
-      </Link>
     </header>
   );
 }
@@ -171,5 +167,14 @@ export function Footer() {
         <a href="#top">Back to top ↑</a>
       </div>
     </footer>
+  );
+}
+
+export function FloatingContact() {
+  return (
+    <Link href="/contact" className="floating-contact" aria-label="Contact the boutique">
+      <MessageCircle size={22} aria-hidden />
+      <span>Contact</span>
+    </Link>
   );
 }

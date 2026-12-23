@@ -112,6 +112,10 @@ export function Header() {
           <Menu />
         </button>
       </div>
+      <Link href="/contact" className="floating-contact" aria-label="Contact the boutique">
+        <MessageCircle size={22} aria-hidden />
+        <span>Contact</span>
+      </Link>
     </header>
   );
 }

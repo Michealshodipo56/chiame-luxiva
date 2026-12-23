@@ -65,3 +65,28 @@ dialog{padding:0;border:1px solid #8e879078;background:var(--paper);color:var(--
   .header .nav .menu-bag { border-top:1px solid #8886;margin-top:6px; }
   .header .nav a { font-size:13px; }
 }
+
+.floating-contact {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #ffffff55;
+  background: #a61322;
+  color: #fff;
+  box-shadow: 0 6px 24px #27090c38;
+  font: 700 14px/1 DM, Arial, sans-serif;
+  transition: background .2s, transform .2s;
+}
+.floating-contact:hover { background: #7e0d19; transform: translateY(-2px); }
+.floating-contact:focus-visible { outline: 3px solid #1471d2; outline-offset: 3px; }
+@media (max-width: 500px) {
+  .floating-contact { min-height: 48px; right: 14px; padding-inline: 14px; gap: 7px; }
+}
+@media print { .floating-contact { display: none; } }

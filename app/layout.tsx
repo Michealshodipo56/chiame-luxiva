@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Header, Footer } from '@/components/Chrome';
+import { Header, Footer, FloatingContact } from '@/components/Chrome';
 import { ShopState } from '@/components/ShopState';
 import './globals.css';
 import './interior.css';
@@ -26,5 +26,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body id="top"><a className="skip" href="#main">Skip to content</a><ShopState><Header/><main id="main">{children}</main><Footer/></ShopState></body></html>;
+  return <html lang="en"><body id="top"><a className="skip" href="#main">Skip to content</a><ShopState><Header/><main id="main">{children}</main><Footer/><FloatingContact/></ShopState></body></html>;
 }

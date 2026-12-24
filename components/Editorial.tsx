@@ -12,7 +12,7 @@ import { Rack } from "./Rack";
 const campaign = "/campaign-preview.webp";
 const categoryIcons = { clothing: Shirt, jewelry: Gem, bags: ShoppingBag, shoes: Footprints };
 const arrivals = [
-  { src: "/images/cl-028.webp", alt: "Gold halter dress", crop: "gold-front" },
+  { src: "/images/cl-055.webp", alt: "Black graphic tee styled with denim shorts", unoptimized: true },
   { src: "/images/cl-079.webp", alt: "Burgundy evening set", crop: "burgundy-front" },
   { src: "/images/cl-050.webp", alt: "Pink graphic tee" },
 ];
@@ -39,6 +39,7 @@ function Photo({
   src,
   alt = "",
   priority = false,
+  unoptimized = false,
   crop,
   frame,
   sizes = "(max-width:700px) 85vw, 44vw",
@@ -46,6 +47,7 @@ function Photo({
   src: string;
   alt?: string;
   priority?: boolean;
+  unoptimized?: boolean;
   crop?: string;
   frame?: number[];
   sizes?: string;
@@ -54,6 +56,7 @@ function Photo({
     <Image
       fill
       priority={priority}
+      unoptimized={unoptimized}
       draggable={false}
       sizes={sizes}
       className={crop ? "crop-" + crop : undefined}
@@ -219,7 +222,7 @@ export function Editorial({
         <div className="lead-card">
           <Link href="/shop?category=clothing">
             <figure key={slide} className="arrival-photo">
-              <Photo {...arrivals[slide]} sizes="(max-width:700px) 29vw, 25vw" />
+              <Photo {...arrivals[slide]} priority={slide === 0} sizes="(max-width:700px) 29vw, 25vw" />
             </figure>
             <b>
               New arrivals <i><ArrowUpRight size={12} aria-hidden /></i>

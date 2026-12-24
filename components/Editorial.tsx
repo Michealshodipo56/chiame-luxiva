@@ -17,7 +17,7 @@ const arrivals = [
   { src: "/images/cl-050.webp", alt: "Pink graphic tee" },
 ];
 const dressLooks = [
-  { src: "/images/cl-193.webp", alt: "Scarlet beaded jewelry styled with an ivory satin blouse", unoptimized: true },
+  { src: "/images/cl-193.webp", alt: "Scarlet beaded jewelry styled with an ivory satin blouse", crop: "pearls", unoptimized: true },
   { src: "/images/cl-137.webp", alt: "Gold necklace and earrings set", crop: "gold-jewelry" },
   { src: "/images/cl-103.webp", alt: "Structured top-handle bags in burgundy, black and neutral tones", unoptimized: true },
 ];

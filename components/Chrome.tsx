@@ -1,10 +1,9 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Heart, Menu, MessageCircle, Search, ShoppingBag } from "lucide-react";
+import { ArrowUpRight, Heart, Menu, MessageCircle, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { categories, email, phone, phoneDisplay } from "@/lib/catalog";
-import { useShop } from "./ShopState";
 
 export function Wordmark() {
   return (
@@ -16,8 +15,6 @@ export function Wordmark() {
 export function Header() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const { items } = useShop();
-  const count = items.reduce((sum, item) => sum + item.quantity, 0);
   useEffect(() => {
     setOpen(false);
   }, [path]);
@@ -86,10 +83,6 @@ export function Header() {
             {label}
           </Link>
         ))}
-        <Link href="/inquiry" className="menu-bag" onClick={() => setOpen(false)} aria-label={`Inquiry bag, ${count} selected pieces`}>
-          <ShoppingBag size={18} aria-hidden />
-          <span>Inquiry bag ({count})</span>
-        </Link>
       </nav>
       <div className="header-actions">
         <Link href="/shop?search=1" aria-label="Search the catalogue">

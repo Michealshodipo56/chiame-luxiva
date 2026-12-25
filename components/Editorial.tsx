@@ -31,7 +31,7 @@ const styleCards = [
   { src: "/images/cl-050.webp", alt: "Pink graphic tee and denim shorts styled with a black shoulder bag", unoptimized: true },
   { src: "/images/cl-170.webp", alt: "Ivory woven statement earrings", unoptimized: true },
   { src: "/images/cl-183.webp", alt: "Polished sculptural gold-tone cuff bracelet", unoptimized: true },
-  { src: "/images/cl-091.webp", alt: "Burgundy quilted shoulder bag with gold-tone chain", unoptimized: true },
+  { src: "/images/cl-094.webp", alt: "Pink floral necklace and earrings with a matching bracelet on satin", unoptimized: true },
   { src: "/images/cl-236.webp", alt: "Pink embellished platform sandals with double buckles", unoptimized: true },
 ];
 const ribbonRepeats = [0, 1, 2, 3, 4, 5];
@@ -425,9 +425,9 @@ export function Editorial({
       <section className="occasion">
         <figure>
           <Photo
-            src="/images/cl-182.webp"
-            alt="Navy evening look styled with sculptural gold earrings"
-            frame={[860, 860, 0, 20, 427, 820]}
+            src="/images/cl-135.webp"
+            alt="Gold sculptural fan earrings styled for an evening occasion"
+            unoptimized
             sizes="(max-width:700px) 46vw, 43vw"
           />
         </figure>

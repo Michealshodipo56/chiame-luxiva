@@ -1156,12 +1156,8 @@ body:has(.editorial) .wordmark small {
   inset: calc(-1 * var(--crop-y) * var(--unit)) auto auto calc(-1 * var(--crop-x) * var(--unit)) !important;
   object-fit: fill;
 }
-.occasion figure { background: linear-gradient(112deg, #9c6747, #c08b62 48%, #342e34); }
-.occasion .photo-panel {
-  --unit: min(calc(100cqw / var(--crop-width)), calc(100cqh / 490));
-  top: 0;
-  transform: translateX(-50%);
-}
+.occasion figure { background: #e6d5c8; }
+.occasion figure img { object-fit: cover; object-position: center 43%; }
 .collection-photo[data-category="clothing"] { background: #d9d6d0; }
 .collection-photo[data-category="jewelry"] { background: #153c41; }
 .collection-photo[data-category="bags"] { background: #ded9cf; }

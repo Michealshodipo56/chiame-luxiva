@@ -28,11 +28,11 @@ const collectionPhotos = {
   shoes: { src: "/images/cl-129.webp", alt: "Neutral embellished sandals shown as a pair", frame: [768, 1000, 0, 30, 768, 900] },
 };
 const styleCards = [
-  { src: campaign, alt: "Campaign portrait in a scarlet suit", crop: "campaign-card" },
-  { src: "/images/cl-002.webp", alt: "Leopard-print midi dress", frame: [746, 1000, 390, 83, 352, 845] },
-  { src: "/images/cl-135.webp", alt: "Sculptural gold earrings" },
-  { src: "/images/cl-073.webp", alt: "Silver top-handle bag with jewel accents", frame: [774, 1000, 0, 130, 774, 750] },
-  { src: "/images/cl-208.webp", alt: "Gold and black strappy heels styled with an evening dress" },
+  { src: "/images/cl-050.webp", alt: "Pink graphic tee and denim shorts styled with a black shoulder bag", unoptimized: true },
+  { src: "/images/cl-170.webp", alt: "Ivory woven statement earrings", unoptimized: true },
+  { src: "/images/cl-183.webp", alt: "Polished sculptural gold-tone cuff bracelet", unoptimized: true },
+  { src: "/images/cl-091.webp", alt: "Burgundy quilted shoulder bag with gold-tone chain", unoptimized: true },
+  { src: "/images/cl-236.webp", alt: "Pink embellished platform sandals with double buckles", unoptimized: true },
 ];
 const ribbonRepeats = [0, 1, 2, 3, 4, 5];
 function Photo({

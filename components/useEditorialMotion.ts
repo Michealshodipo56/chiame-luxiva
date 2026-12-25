@@ -45,7 +45,7 @@ export function useEditorialMotion(
         .fromTo(q(".lead-card"), { x: -36, y: 28, opacity: 0 }, { x: 0, y: 0, opacity: 1 }, .34)
         .fromTo(q(".side-card"), { x: 36, y: 28, opacity: 0 }, { x: 0, y: 0, opacity: 1 }, .46);
 
-      // The hero layers separate on scroll; pointer parallax only on a real mouse.
+      // The model responds to the scroll position, never the pointer.
       gsap.fromTo(model, { "--hero-scroll": "0px" }, {
         "--hero-scroll": desktop ? "48px" : "16px",
         ease: "none",
@@ -55,23 +55,6 @@ export function useEditorialMotion(
         color: "#b5121b", ease: "none",
         scrollTrigger: { trigger: hero, start: "top 8%", end: "35% top", scrub: .5 },
       });
-      let move: ((event: PointerEvent) => void) | undefined;
-      let leave: (() => void) | undefined;
-      if (desktop && !conditions.touch) {
-        gsap.set(model, { "--hero-x": "0px", "--hero-y": "0px" });
-        const x = gsap.quickTo(model, "--hero-x", { duration: .6, ease: "power3.out" });
-        const y = gsap.quickTo(model, "--hero-y", { duration: .6, ease: "power3.out" });
-        move = (event) => {
-          if (event.pointerType !== "mouse") return;
-          const rect = hero.getBoundingClientRect();
-          x((event.clientX - rect.left - rect.width / 2) / rect.width * 32);
-          y((event.clientY - rect.top - rect.height / 2) / rect.height * 20);
-        };
-        leave = () => { x(0); y(0); };
-        hero.addEventListener("pointermove", move);
-        hero.addEventListener("pointerleave", leave);
-      }
-
       function reveal(trigger: Element | null, targets: gsap.TweenTarget, amount = 34, stagger = .11) {
         if (!trigger) return;
         gsap.fromTo(targets,
@@ -160,8 +143,6 @@ export function useEditorialMotion(
       return () => {
         alive = false;
         window.cancelAnimationFrame(refreshId);
-        if (move) hero.removeEventListener("pointermove", move);
-        if (leave) hero.removeEventListener("pointerleave", leave);
         delete page.dataset.motionActive;
         if (footer) delete footer.dataset.motionActive;
       };

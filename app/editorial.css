@@ -1220,7 +1220,7 @@ body:has(.editorial) .wordmark small {
     overflow: clip;
   }
   .editorial[data-motion-active] .model img {
-    transform: translate3d(var(--hero-x, 0px), calc(var(--hero-y, 0px) + var(--hero-scroll, 0px)), 0);
+    transform: translate3d(0, var(--hero-scroll, 0px), 0);
   }
   .editorial[data-motion-active] .dress > figure img,
   .editorial[data-motion-active] .occasion > figure img {

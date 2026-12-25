@@ -1204,3 +1204,121 @@ body:has(.editorial) .wordmark small {
 @media (prefers-reduced-motion: reduce) {
   .motion-edit > .ribbon-control { display: none; }
 }
+
+/* The scroll choreography animates only opted-in elements, leaving the static
+   page usable with JavaScript off and reduced-motion preferences respected. */
+@media (prefers-reduced-motion: no-preference) {
+  .editorial[data-motion-active] .cover h1,
+  .editorial[data-motion-active] .cover .scarlet,
+  .editorial[data-motion-active] .cover .model,
+  .editorial[data-motion-active] .cover .lead-card,
+  .editorial[data-motion-active] .cover .side-card,
+  .editorial[data-motion-active] .dress > figure {
+    animation: none;
+  }
+  .editorial[data-motion-active] .cover {
+    overflow: clip;
+  }
+  .editorial[data-motion-active] .model img {
+    transform: translate3d(var(--hero-x, 0px), calc(var(--hero-y, 0px) + var(--hero-scroll, 0px)), 0);
+  }
+  .editorial[data-motion-active] .dress > figure img,
+  .editorial[data-motion-active] .occasion > figure img {
+    transform: translate3d(0, var(--editorial-drift, 0%), 0) scale(1.07);
+  }
+  .editorial .side-photo img {
+    animation: catalogue-photo-in .55s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .editorial .collection-visual {
+    animation: collection-wipe .58s cubic-bezier(.22,1,.36,1) both;
+  }
+  .editorial .edit-count {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .editorial .edit-count span {
+    display: inline-block;
+    animation: edit-counter .35s cubic-bezier(.16,1,.3,1) both;
+  }
+  .editorial .pill,
+  .editorial .trio i,
+  .editorial .cover i,
+  .editorial .collections > div:not(.collection-preview) > button {
+    transition: transform .32s cubic-bezier(.2,.75,.25,1), background-color .3s ease, color .3s ease;
+  }
+  .editorial .cover figure img,
+  .editorial .trio figure img {
+    transition: scale .5s cubic-bezier(.2,.75,.25,1);
+  }
+  .editorial .cover a:is(:hover,:focus-visible) figure img,
+  .editorial .trio a:is(:hover,:focus-visible) figure img {
+    scale: 1.07;
+  }
+  .editorial a:is(:hover,:focus-visible) i {
+    transform: rotate(-12deg) translate(2px,-2px);
+  }
+  .editorial .pill:is(:hover,:focus-visible) {
+    background-color: #161412;
+    color: #fff;
+    transform: translateY(-3px);
+  }
+  .editorial .collections > div:not(.collection-preview) > button:is(:hover,:focus-visible) {
+    transform: translateX(7px);
+  }
+  .editorial .track:not(.dragging) .garment:not([aria-pressed="true"]):hover .hanging-fabric {
+    animation: hanger-breeze .82s cubic-bezier(.2,.68,.28,1) both;
+  }
+  .cl-footer .footer-letter { transition: translate .28s cubic-bezier(.2,.75,.25,1), color .28s ease; }
+  .cl-footer .footer-letter:hover { translate: 0 -.09em; color: #b31520; }
+}
+.cl-footer .footer-letter { display: inline-block; white-space: pre; }
+@keyframes collection-wipe {
+  from { clip-path: inset(0 100% 0 0); opacity: .35; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+@keyframes edit-counter {
+  from { translate: 0 100%; opacity: .3; }
+  to { translate: 0; opacity: 1; }
+}
+@keyframes hanger-breeze {
+  0%, 100% { rotate: 0deg; }
+  32% { rotate: -3.2deg; }
+  63% { rotate: 1.4deg; }
+}
+@media (max-width: 900px) {
+  .editorial[data-motion-active] .dress > figure img,
+  .editorial[data-motion-active] .occasion > figure img {
+    transform: none;
+  }
+}
+
+/* Keep the pinned magazine stage edge-to-edge while it is held in view. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px)
+  and (max-aspect-ratio: 188/100) and (hover: hover) and (pointer: fine) {
+  .editorial[data-motion-active] .motion-edit { height: 100svh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.editorial) .header .nav > a { position: relative; }
+  body:has(.editorial) .header .nav > a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -.35em;
+    height: 2px;
+    background: #b5121b;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform .32s cubic-bezier(.2,.75,.25,1);
+  }
+  body:has(.editorial) .header .nav > a:is(:hover,:focus-visible)::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 901px)
+  and (max-aspect-ratio: 188/100) and (hover: hover) and (pointer: fine) {
+  /* Leave the fixed Contact shortcut clear of the deck's pause control. */
+  .editorial[data-motion-active] .motion-edit > .ribbon-control { right: max(5.5vw, 158px); }
+  .editorial[data-motion-active] .motion-edit > aside + aside { right: max(5.5vw, 158px); }
+}

@@ -4,10 +4,11 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { categories, type Product } from "@/lib/catalog";
 import { useShop } from "./ShopState";
 import { Rack } from "./Rack";
+import { useEditorialMotion } from "./useEditorialMotion";
 
 const campaign = "/campaign-preview.webp";
 const categoryIcons = { clothing: Shirt, jewelry: Gem, bags: ShoppingBag, shoes: Footprints };
@@ -87,6 +88,7 @@ export function Editorial({
   rack: Product[];
   picks: Product[];
 }) {
+  const editorial = useRef<HTMLDivElement>(null);
   const { add } = useShop();
   const [addedPiece, setAddedPiece] = useState("");
   const [slide, setSlide] = useState(0),
@@ -117,66 +119,24 @@ export function Editorial({
       show(entry.isIntersecting),
     );
     observer.observe(strip.current!);
-    const reveals = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries)
-          if (entry.isIntersecting) {
-            entry.target.classList.add("editorial-revealed");
-            reveals.unobserve(entry.target);
-          }
-      },
-      { threshold: 0.12 },
-    );
-    document
-      .querySelectorAll(".dress h2,.occasion h2,.cl-footer strong")
-      .forEach((node) => reveals.observe(node));
-    let last = -1;
-    function scroll() {
-      if (
-        innerWidth < 701 ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches
-      )
-        return;
-      const box = stack.current!.getBoundingClientRect();
-      if (box.top > innerHeight || box.bottom < 0) return;
-      const step = Math.max(
-        0,
-        Math.min(
-          styleCards.length - 1,
-          Math.floor(
-            ((innerHeight * 0.85 - box.top) /
-              (box.height + innerHeight * 0.4)) *
-              styleCards.length,
-          ),
-        ),
-      );
-      if (step !== last) {
-        last = step;
-        setDeck((d) =>
-          step === d.card
-            ? d
-            : {
-                card: step,
-                previous: d.card,
-                direction: Math.sign(step - d.card),
-              },
-        );
-      }
-    }
-    window.addEventListener("scroll", scroll, { passive: true });
-    return () => {
-      observer.disconnect();
-      reveals.disconnect();
-      window.removeEventListener("scroll", scroll);
-    };
+    return () => observer.disconnect();
   }, []);
+  const scrollCard = useCallback((step: number) => {
+    setDeck((d) => step === d.card ? d : {
+      card: step, previous: d.card, direction: Math.sign(step - d.card),
+    });
+  }, []);
+  useEditorialMotion(editorial, styleCards.length, scrollCard);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) setRotationPaused(true);
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const respectPreference = () => { if (preference.matches) setRotationPaused(true); };
+    respectPreference();
+    preference.addEventListener("change", respectPreference);
     const observer = new IntersectionObserver(([entry]) =>
       setCollectionVisible(entry.isIntersecting),
     );
     observer.observe(collectionSection.current!);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); preference.removeEventListener("change", respectPreference); };
   }, []);
 
   useEffect(() => {
@@ -194,7 +154,7 @@ export function Editorial({
       direction: d,
     }));
   return (
-    <div className="editorial">
+    <div className="editorial" ref={editorial}>
       <section className="cover">
         <h1>
           STYLE <em>IN FULL</em> COLOR
@@ -239,7 +199,7 @@ export function Editorial({
         </div>
         <div className="side-card">
           <Link href={"/shop/" + picks[[1, 2, 3][slide]].id}>
-            <figure>
+            <figure className="side-photo" key={slide}>
               <Photo src={picks[[1, 2, 3][slide]].images[0]} />
             </figure>
             <b>
@@ -291,8 +251,8 @@ export function Editorial({
         </button>
       </div>
       <section id="the-edit" className="dress">
-        <figure key={portrait}>
-          <Photo {...dressLooks[portrait]} sizes="(max-width:700px) 49vw, 47vw" />
+        <figure>
+          <Photo key={portrait} {...dressLooks[portrait]} sizes="(max-width:700px) 49vw, 47vw" />
         </figure>
         <div>
           <h2>
@@ -374,7 +334,7 @@ export function Editorial({
         <aside>
           Wear it your way.
         </aside>
-        <small>{String(card + 1).padStart(2, "0")} / {String(styleCards.length).padStart(2, "0")}</small>
+        <small className="edit-count"><span key={card}>{String(card + 1).padStart(2, "0")}</span> / {String(styleCards.length).padStart(2, "0")}</small>
         <button
           type="button"
           className="ribbon-control"

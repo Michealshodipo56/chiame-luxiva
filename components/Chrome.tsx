@@ -122,7 +122,7 @@ export function Footer() {
           <Link href="/contact">Contact</Link>
           <Link href="/inquiry">Bag ↗</Link>
         </nav>
-        <strong aria-hidden>CHIAMÉ LUXIVA</strong>
+        <strong aria-hidden>{"CHIAMÉ LUXIVA".split("").map((letter, i) => <span className="footer-letter" key={i}>{letter === " " ? "\u00a0" : letter}</span>)}</strong>
       </footer>
     );
   return (

@@ -19,7 +19,7 @@ const arrivals = [
 ];
 const dressLooks = [
   { src: "/images/cl-193.webp", alt: "Scarlet beaded jewelry styled with an ivory satin blouse", crop: "pearls", unoptimized: true },
-  { src: "/images/cl-137.webp", alt: "Gold necklace and earrings set", crop: "gold-jewelry" },
+  { src: "/images/cl-137.webp", alt: "Gold necklace and earrings set", crop: "gold-jewelry", unoptimized: true },
   { src: "/images/cl-103.webp", alt: "Structured top-handle bags in burgundy, black and neutral tones", unoptimized: true },
 ];
 const collectionPhotos = {
@@ -40,6 +40,7 @@ function Photo({
   src,
   alt = "",
   priority = false,
+  eager = false,
   unoptimized = false,
   crop,
   frame,
@@ -48,6 +49,7 @@ function Photo({
   src: string;
   alt?: string;
   priority?: boolean;
+  eager?: boolean;
   unoptimized?: boolean;
   crop?: string;
   frame?: number[];
@@ -57,6 +59,7 @@ function Photo({
     <Image
       fill
       priority={priority}
+      loading={eager && !priority ? "eager" : undefined}
       unoptimized={unoptimized}
       draggable={false}
       sizes={sizes}
@@ -252,7 +255,7 @@ export function Editorial({
       </div>
       <section id="the-edit" className="dress">
         <figure>
-          <Photo key={portrait} {...dressLooks[portrait]} sizes="(max-width:700px) 49vw, 47vw" />
+          <Photo key={portrait} {...dressLooks[portrait]} eager sizes="(max-width:700px) 49vw, 47vw" />
         </figure>
         <div>
           <h2>
@@ -272,7 +275,7 @@ export function Editorial({
                 aria-pressed={portrait === i}
                 onClick={() => setPortrait(i)}
               >
-                <Photo {...look} alt="" sizes="(max-width:700px) 14vw, 13vw" />
+                <Photo {...look} alt="" eager sizes="(max-width:700px) 14vw, 13vw" />
               </button>
             ))}
           </div>

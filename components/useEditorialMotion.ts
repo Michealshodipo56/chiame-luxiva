@@ -63,15 +63,19 @@ export function useEditorialMotion(
             scrollTrigger: { trigger, start: "top 87%", once: true } });
       }
 
-      function photoReveal(selector: string, origin: "left" | "right" = "left") {
+      function photoReveal(selector: string, origin: "left" | "right" | "none" = "left") {
         const frame = q(selector)[0] as HTMLElement | undefined;
         if (!frame) return;
-        const start = origin === "left" ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)";
-        gsap.fromTo(frame, { clipPath: start }, {
-          clipPath: "inset(0 0 0 0)", duration: 1.05, ease: "power3.inOut", clearProps: "clipPath",
-          scrollTrigger: { trigger: frame, start: "top 90%", once: true },
-        });
-        // A small camera drift inside the masked photograph, not the frame itself.
+        // Some editorial frames can wipe into view, but the lookbook needs
+        // to be readable immediately, even after a fast scroll or anchor jump.
+        if (origin !== "none") {
+          const start = origin === "left" ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)";
+          gsap.fromTo(frame, { clipPath: start }, {
+            clipPath: "inset(0 0 0 0)", duration: 1.05, ease: "power3.inOut", clearProps: "clipPath",
+            scrollTrigger: { trigger: frame, start: "top 90%", once: true },
+          });
+        }
+        // A small camera drift inside the photograph, not the frame itself.
         if (desktop) {
           gsap.fromTo(frame, { "--editorial-drift": "-3%" }, {
             "--editorial-drift": "3%", ease: "none",
@@ -81,7 +85,7 @@ export function useEditorialMotion(
       }
 
       const dress = page.querySelector(".dress");
-      photoReveal(".dress > figure");
+      photoReveal(".dress > figure", "none");
       reveal(dress, q(".dress h2,.dress p,.dress .thumbs button"), desktop ? 44 : 20, .13);
 
       // The fashion deck is the signature scroll moment. Animation progress

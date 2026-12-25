@@ -258,7 +258,6 @@ body:has(.editorial) .wordmark small {
 }
 .dress > figure {
   height: 34vw;
-  animation: cl-in 0.35s;
 }
 .dress > figure img,
 .occasion img {
@@ -1100,8 +1099,12 @@ body:has(.editorial) .wordmark small {
   .ticker nav { padding-block: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .arrival-photo img,
-  .dress > figure img { animation: catalogue-photo-in .48s cubic-bezier(.2,.7,.3,1) both; }
+  .arrival-photo img { animation: catalogue-photo-in .48s cubic-bezier(.2,.7,.3,1) both; }
+  .dress > figure img { animation: dress-photo-settle .3s cubic-bezier(.2,.7,.3,1) both; }
+}
+@keyframes dress-photo-settle {
+  from { scale: 1.035; }
+  to { scale: 1; }
 }
 @keyframes catalogue-photo-in {
   from { opacity: 0; scale: 1.065; }
